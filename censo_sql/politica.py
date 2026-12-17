@@ -8,7 +8,7 @@ from collections.abc import Collection
 
 import sqlglot
 from sqlglot import exp
-from sqlglot.errors import ParseError
+from sqlglot.errors import SqlglotError
 
 # Funções que leem arquivos, rede, ambiente ou o estado do próprio banco.
 _FUNCOES_PROIBIDAS = ("read_", "glob", "getenv", "duckdb_", "pragma_", "sniff_", "query", "parquet_", "iceberg_")
@@ -24,7 +24,7 @@ def validar(sql: str, tabelas: Collection[str]) -> str:
     try:
         # "SELECT ...;  -- comentário" gera um nó Semicolon só com o comentário: não é uma segunda consulta
         comandos = [c for c in sqlglot.parse(sql, read="duckdb") if c is not None and not isinstance(c, exp.Semicolon)]
-    except ParseError as erro:
+    except (SqlglotError, IndexError) as erro:  # IndexError: o tokenizador do sqlglot em entrada cortada
         raise ConsultaProibida(f"não é SQL válido: {erro}") from None
     if len(comandos) != 1:
         raise ConsultaProibida("precisa ser exatamente uma consulta")

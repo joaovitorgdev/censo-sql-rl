@@ -61,3 +61,21 @@ def test_comentario_depois_do_ponto_e_virgula_nao_conta_como_segunda_consulta():
     assert validar("SELECT 1 FROM escola;\n/* fim */", TABELAS)
     with pytest.raises(ConsultaProibida):
         validar("SELECT 1 FROM escola; -- x\nDROP TABLE escola", TABELAS)
+
+
+@pytest.mark.parametrize(
+    "lixo",
+    [
+        "SELECT sg_uf FROM escola WHERE sg_uf IN ('MG', 'PE', 'PA",  # resposta cortada no meio de uma string
+        "SELECT \"coluna FROM escola",
+        "SELECT * FROM escola WHERE x = $$",
+        "```",
+        "SELECT (((((",
+        "WITH",
+        "SELECT 1 FROM escola WHERE 'a' = '",
+        "\x00\x01",
+    ],
+)
+def test_saida_malformada_do_modelo_vira_consulta_proibida_e_nunca_outra_excecao(lixo):
+    with pytest.raises(ConsultaProibida):
+        validar(lixo, TABELAS)

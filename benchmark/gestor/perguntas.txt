@@ -1,0 +1,1 @@
+# Uma pergunta por linha. Linhas começando com # são ignoradas.
