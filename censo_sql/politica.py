@@ -22,7 +22,8 @@ class ConsultaProibida(ValueError):
 def validar(sql: str, tabelas: Collection[str]) -> str:
     """Devolve o SQL normalizado, ou levanta ConsultaProibida."""
     try:
-        comandos = [c for c in sqlglot.parse(sql, read="duckdb") if c is not None]
+        # "SELECT ...;  -- comentário" gera um nó Semicolon só com o comentário: não é uma segunda consulta
+        comandos = [c for c in sqlglot.parse(sql, read="duckdb") if c is not None and not isinstance(c, exp.Semicolon)]
     except ParseError as erro:
         raise ConsultaProibida(f"não é SQL válido: {erro}") from None
     if len(comandos) != 1:

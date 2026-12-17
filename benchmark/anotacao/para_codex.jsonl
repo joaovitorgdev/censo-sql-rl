@@ -1,0 +1,80 @@
+{"id": "C-001", "pergunta": "Quantas escolas em atividade existem no Amapá?"}
+{"id": "C-002", "pergunta": "Quantas escolas da rede estadual estão paralisadas no Pará?"}
+{"id": "C-003", "pergunta": "Quantas escolas privadas urbanas há no Distrito Federal?"}
+{"id": "C-004", "pergunta": "Qual o total de matrículas da educação básica nas escolas da rede municipal de Alagoas?"}
+{"id": "C-005", "pergunta": "Quantas escolas públicas da zona rural estão funcionando no Maranhão?"}
+{"id": "C-006", "pergunta": "Somando o número de docentes da educação básica informado por cada escola, quantos docentes há nas escolas federais de Minas Gerais?"}
+{"id": "C-007", "pergunta": "Quantas escolas em atividade em Rondônia não têm nenhuma matrícula registrada?"}
+{"id": "C-008", "pergunta": "Qual o total de matrículas da educação básica nas escolas estaduais do Ceará que têm mais docentes do que turmas na educação básica?"}
+{"id": "C-009", "pergunta": "Quantas escolas de Roraima têm biblioteca?"}
+{"id": "C-010", "pergunta": "Quantas escolas da Paraíba não têm acesso à internet?"}
+{"id": "C-011", "pergunta": "Quantas escolas do Amazonas têm biblioteca ou sala de leitura?"}
+{"id": "C-012", "pergunta": "Quantas escolas municipais de Goiás têm quadra de esportes mas não têm parque infantil?"}
+{"id": "C-013", "pergunta": "Quantas escolas rurais do Acre não têm água potável nem energia elétrica da rede pública?"}
+{"id": "C-014", "pergunta": "Quantas escolas de Mato Grosso têm laboratório de ciências e laboratório de informática, mas não têm nem biblioteca nem sala de leitura?"}
+{"id": "C-015", "pergunta": "Quantas escolas públicas do Espírito Santo têm sala de recursos multifuncionais e contam com banheiro acessível ou rampas?"}
+{"id": "C-016", "pergunta": "Quantas escolas do Rio Grande do Norte têm alunos matriculados na educação especial, mas não têm sala de recursos multifuncionais nem banheiro acessível?"}
+{"id": "C-017", "pergunta": "Qual o percentual de escolas do Brasil que têm laboratório de informática?"}
+{"id": "C-018", "pergunta": "Que percentual das escolas da Bahia fica na zona rural?"}
+{"id": "C-019", "pergunta": "Entre as escolas municipais do Pará, qual o percentual que tem esgoto ligado à rede pública?"}
+{"id": "C-020", "pergunta": "Qual a proporção, em percentual, das escolas privadas do Rio de Janeiro que têm grêmio estudantil?"}
+{"id": "C-021", "pergunta": "Que percentual das matrículas da educação básica de Santa Catarina está em escolas privadas?"}
+{"id": "C-022", "pergunta": "Entre as escolas de Pernambuco que têm matrículas no ensino médio, qual o percentual com laboratório de ciências?"}
+{"id": "C-023", "pergunta": "Para cada UF da região Norte, qual o percentual de escolas com internet disponível para os alunos?"}
+{"id": "C-024", "pergunta": "Em que percentual dos municípios de Minas Gerais todas as escolas têm acesso à internet?"}
+{"id": "C-025", "pergunta": "Quantas escolas há em cada dependência administrativa no Tocantins?"}
+{"id": "C-026", "pergunta": "Quantas escolas existem em cada UF da região Centro-Oeste?"}
+{"id": "C-027", "pergunta": "No Amapá, quantas escolas há em cada situação de funcionamento, incluindo paralisadas e extintas?"}
+{"id": "C-028", "pergunta": "Qual o total de matrículas da educação básica nas escolas urbanas e nas rurais de Alagoas?"}
+{"id": "C-029", "pergunta": "Para cada UF do Sudeste, qual a soma do número de docentes da educação básica das escolas?"}
+{"id": "C-030", "pergunta": "Quantas turmas da educação básica há em cada rede de ensino (federal, estadual, municipal e privada) em Rondônia?"}
+{"id": "C-031", "pergunta": "Em cada UF do Nordeste, qual a média de matrículas da educação básica por escola, considerando só as escolas que têm matrículas?"}
+{"id": "C-032", "pergunta": "No Pará, para cada tipo de localização diferenciada (assentamento, terra indígena, quilombola etc.), quantas escolas há e qual o total de matrículas da educação básica nelas?"}
+{"id": "C-033", "pergunta": "Quais são os 5 municípios do Ceará com mais escolas?"}
+{"id": "C-034", "pergunta": "Quais as 3 UFs com mais escolas privadas?"}
+{"id": "C-035", "pergunta": "Quais as 3 escolas da Paraíba com mais matrículas na educação básica?"}
+{"id": "C-036", "pergunta": "Quais os 5 municípios de Goiás com mais matrículas em tempo integral?"}
+{"id": "C-037", "pergunta": "Quais as 5 UFs em que a rede estadual soma mais docentes da educação básica?"}
+{"id": "C-038", "pergunta": "Entre os municípios da Bahia com pelo menos 100 escolas, quais os 5 com maior percentual de escolas rurais?"}
+{"id": "C-039", "pergunta": "Em cada UF do Nordeste, qual é o município com mais escolas e quantas ele tem?"}
+{"id": "C-040", "pergunta": "Quais os 5 municípios do Rio de Janeiro em que as matrículas femininas da educação básica mais superam as masculinas (feminino menos masculino)?"}
+{"id": "C-041", "pergunta": "Quantos alunos por turma há na educação básica do Ceará, dividindo o total de matrículas pelo total de turmas?"}
+{"id": "C-042", "pergunta": "Qual a razão entre o total de matrículas da educação básica e o total de docentes da educação básica na rede estadual do Amazonas?"}
+{"id": "C-043", "pergunta": "Considerando as escolas municipais da Paraíba que têm matrículas, quantos alunos da educação básica há por sala de aula utilizada (total de matrículas dividido pelo total de salas)?"}
+{"id": "C-044", "pergunta": "Na rede estadual de Sergipe, quantos alunos por turma há no ensino médio regular, dividindo as matrículas do ensino médio pelas turmas do ensino médio?"}
+{"id": "C-045", "pergunta": "No Tocantins, qual a razão de alunos por docente na educação básica nas escolas urbanas e nas rurais?"}
+{"id": "C-046", "pergunta": "Entre os municípios de Mato Grosso com pelo menos 30 escolas, quais os 5 com mais alunos por turma na educação básica (total de matrículas dividido pelo total de turmas)?"}
+{"id": "C-047", "pergunta": "Em cada UF do Centro-Oeste, exceto Goiás, quantos alunos por turma há no ensino fundamental (matrículas do fundamental divididas pelas turmas do fundamental)?"}
+{"id": "C-048", "pergunta": "Nas escolas de Pernambuco que têm pelo menos uma matrícula em tempo integral, quantos alunos da educação básica há por docente?"}
+{"id": "C-049", "pergunta": "Qual a população total estimada dos municípios do Acre?"}
+{"id": "C-050", "pergunta": "Quantos municípios de Minas Gerais têm menos de 5 mil habitantes?"}
+{"id": "C-051", "pergunta": "Quantas matrículas da educação básica há por mil habitantes em Goiânia?"}
+{"id": "C-052", "pergunta": "Quantas escolas há por 100 mil habitantes no Amazonas?"}
+{"id": "C-053", "pergunta": "Qual o total de matrículas da educação básica nos municípios do Paraná com mais de 500 mil habitantes?"}
+{"id": "C-054", "pergunta": "Entre os municípios da Bahia com mais de 100 mil habitantes, quais os 5 com mais matrículas da educação básica por mil habitantes?"}
+{"id": "C-055", "pergunta": "Para cada UF da região Norte, quantas escolas há por 100 mil habitantes?"}
+{"id": "C-056", "pergunta": "Quantos municípios do Piauí têm mais de uma escola por mil habitantes?"}
+{"id": "C-057", "pergunta": "No Espírito Santo, quantas escolas urbanas a mais do que rurais existem (urbanas menos rurais)?"}
+{"id": "C-058", "pergunta": "Em Alagoas, qual a razão entre o número de escolas municipais e o de escolas estaduais?"}
+{"id": "C-059", "pergunta": "Em São Paulo, qual a diferença entre o total de matrículas da educação básica na rede estadual e na rede municipal (estadual menos municipal)?"}
+{"id": "C-060", "pergunta": "Em Roraima, qual a diferença entre as matrículas femininas e as masculinas na educação básica (feminino menos masculino)?"}
+{"id": "C-061", "pergunta": "No Pará, qual a diferença em pontos percentuais entre o percentual de escolas urbanas e o de escolas rurais com acesso à internet (urbanas menos rurais)?"}
+{"id": "C-062", "pergunta": "No Maranhão, quantas vezes a média de matrículas da educação básica por escola urbana é maior que a média por escola rural, considerando só escolas com matrículas?"}
+{"id": "C-063", "pergunta": "No Ceará, qual a razão entre o número de alunos por docente da rede estadual e o da rede municipal, calculando cada um como total de matrículas da educação básica dividido pelo total de docentes da educação básica?"}
+{"id": "C-064", "pergunta": "Em quantos municípios do Piauí há mais escolas rurais do que urbanas?"}
+{"id": "C-065", "pergunta": "Quais UFs têm mais de 10 mil escolas?"}
+{"id": "C-066", "pergunta": "Quais municípios de Roraima têm mais de 50 escolas?"}
+{"id": "C-067", "pergunta": "Quantas escolas do Amapá têm mais matrículas na educação básica do que a média das escolas do Amapá?"}
+{"id": "C-068", "pergunta": "Em quais municípios de Santa Catarina todas as escolas têm biblioteca?"}
+{"id": "C-069", "pergunta": "Quantos municípios do Tocantins não têm nenhuma escola privada em atividade?"}
+{"id": "C-070", "pergunta": "Quais municípios do Amapá têm média de matrículas da educação básica por escola acima da média por escola do estado, considerando só escolas com matrículas?"}
+{"id": "C-071", "pergunta": "Quantas escolas municipais da Paraíba têm mais matrículas da educação básica do que a média das escolas municipais do seu próprio município?"}
+{"id": "C-072", "pergunta": "Quais UFs do Nordeste têm percentual de escolas com biblioteca maior que o percentual do Brasil?"}
+{"id": "C-073", "pergunta": "Quantas crianças estão matriculadas em creche no Rio Grande do Norte?"}
+{"id": "C-074", "pergunta": "Qual o total de matrículas na educação de jovens e adultos na rede estadual do Rio de Janeiro?"}
+{"id": "C-075", "pergunta": "Quantas escolas de Mato Grosso do Sul têm matrículas na educação profissional?"}
+{"id": "C-076", "pergunta": "Que percentual do total de matrículas da educação básica da Bahia é de alunos declarados pretos ou pardos?"}
+{"id": "C-077", "pergunta": "Em Alagoas, qual o total de matrículas da educação básica no turno noturno em cada rede de ensino?"}
+{"id": "C-078", "pergunta": "Para cada UF do Nordeste, qual o percentual das matrículas da educação básica da rede estadual que é em tempo integral?"}
+{"id": "C-079", "pergunta": "Na rede municipal do Amazonas, quantos alunos por turma há na educação infantil, dividindo as matrículas da educação infantil pelas turmas da educação infantil?"}
+{"id": "C-080", "pergunta": "Em quantos municípios do Amazonas as matrículas da educação básica de cor/raça indígena superam as de cor/raça branca?"}

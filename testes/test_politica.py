@@ -54,3 +54,10 @@ def test_recusa_o_que_nao_e_leitura_das_tabelas_permitidas(sql):
 
 def test_cte_pode_ser_referenciada_pelo_nome():
     assert validar("WITH base AS (SELECT * FROM escola) SELECT COUNT(*) FROM base", TABELAS)
+
+
+def test_comentario_depois_do_ponto_e_virgula_nao_conta_como_segunda_consulta():
+    assert validar("SELECT COUNT(*) FROM escola WHERE tp_localizacao = 1;  -- Urbana", TABELAS)
+    assert validar("SELECT 1 FROM escola;\n/* fim */", TABELAS)
+    with pytest.raises(ConsultaProibida):
+        validar("SELECT 1 FROM escola; -- x\nDROP TABLE escola", TABELAS)

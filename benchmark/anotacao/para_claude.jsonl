@@ -1,0 +1,79 @@
+{"id": "G-001", "pergunta": "Quantas escolas da rede estadual estão em atividade no Ceará?"}
+{"id": "G-002", "pergunta": "Quantas escolas municipais estão em atividade no Amapá?"}
+{"id": "G-003", "pergunta": "Quantas escolas estão paralisadas no estado do Maranhão?"}
+{"id": "G-004", "pergunta": "Quantas escolas federais em atividade há no Brasil?"}
+{"id": "G-005", "pergunta": "Quantas escolas da rede pública em atividade ficam em terras indígenas no Amazonas?"}
+{"id": "G-006", "pergunta": "Qual é o total de matrículas da educação básica nas escolas municipais rurais em atividade da Bahia?"}
+{"id": "G-007", "pergunta": "Quantos docentes da educação básica atuam nas escolas estaduais urbanas em atividade de Pernambuco?"}
+{"id": "G-008", "pergunta": "Quantas turmas da educação básica funcionam nas escolas privadas filantrópicas em atividade do Paraná?"}
+{"id": "G-009", "pergunta": "Quantas escolas em atividade no Pará oferecem água potável e energia elétrica da rede pública?"}
+{"id": "G-010", "pergunta": "Quantas escolas públicas em atividade em Alagoas têm biblioteca ou sala de leitura?"}
+{"id": "G-011", "pergunta": "Quantas escolas municipais em atividade no Piauí não possuem acesso à internet?"}
+{"id": "G-012", "pergunta": "Quantas escolas em atividade na Paraíba contam com quadra de esportes, mas não possuem laboratório de ciências?"}
+{"id": "G-013", "pergunta": "Quantas escolas estaduais em atividade de Goiás têm acesso à internet para uso dos alunos e laboratório de informática, mas não têm biblioteca?"}
+{"id": "G-014", "pergunta": "Quantas escolas rurais em atividade na região Nordeste não dispõem de água potável nem de serviço de coleta de lixo?"}
+{"id": "G-015", "pergunta": "Quantas escolas públicas em atividade no Rio Grande do Sul oferecem alimentação escolar e possuem cozinha e refeitório, mas não têm banheiro acessível para pessoas com deficiência?"}
+{"id": "G-016", "pergunta": "Quantas matrículas da educação básica estão em escolas públicas em atividade no Brasil que possuem banheiro, mas não oferecem nenhum recurso de acessibilidade e também não têm sala de recursos multifuncionais para atendimento educacional especializado?"}
+{"id": "G-017", "pergunta": "Qual é o percentual de escolas em atividade no Brasil que possuem acesso à internet?"}
+{"id": "G-018", "pergunta": "Que percentual das escolas municipais em atividade em Sergipe conta com biblioteca?"}
+{"id": "G-019", "pergunta": "Qual é o percentual de escolas públicas em atividade no Mato Grosso que possuem quadra de esportes?"}
+{"id": "G-020", "pergunta": "Entre as escolas em atividade com acesso à internet no Tocantins, qual percentual possui banda larga?"}
+{"id": "G-021", "pergunta": "Qual é o percentual de escolas estaduais em atividade no Espírito Santo que têm rampas de acessibilidade e banheiro acessível para pessoas com deficiência?"}
+{"id": "G-022", "pergunta": "Qual é o percentual de salas de aula utilizadas que são climatizadas nas escolas em atividade do Rio Grande do Norte (total de salas climatizadas dividido pelo total de salas utilizadas)?"}
+{"id": "G-023", "pergunta": "Para cada região do Brasil (nome da região), qual é o percentual de escolas rurais em atividade que possuem esgoto ligado à rede pública?"}
+{"id": "G-024", "pergunta": "Para cada dependência administrativa (código da dependência administrativa), qual é o percentual das matrículas da educação básica do Brasil que estão em escolas em atividade com biblioteca ou sala de leitura?"}
+{"id": "G-025", "pergunta": "Quantas escolas em atividade há em cada região do Brasil? Retorne o nome da região e a quantidade de escolas."}
+{"id": "G-026", "pergunta": "Quantas escolas em atividade existem no Brasil por dependência administrativa? Retorne o código da dependência administrativa e a quantidade de escolas."}
+{"id": "G-027", "pergunta": "Quantas escolas em atividade há em cada localização (urbana ou rural) no Mato Grosso do Sul? Retorne o código da localização e o número de escolas."}
+{"id": "G-028", "pergunta": "Quantas escolas existem no Brasil em cada situação de funcionamento? Retorne o código da situação de funcionamento e o total de escolas."}
+{"id": "G-029", "pergunta": "Qual é o total de matrículas da educação básica em escolas em atividade por UF? Retorne a sigla da UF e o total de matrículas."}
+{"id": "G-030", "pergunta": "Qual é o total de docentes da educação básica em escolas em atividade por região do Brasil? Retorne o nome da região e o total de docentes."}
+{"id": "G-031", "pergunta": "Qual é o total de turmas da educação básica em escolas em atividade de Rondônia por categoria de localização diferenciada? Retorne o código da localização diferenciada e o total de turmas."}
+{"id": "G-032", "pergunta": "Qual é o total de matrículas da educação básica em escolas em atividade do Brasil para cada combinação de região e dependência administrativa? Retorne o nome da região, o código da dependência administrativa e o total de matrículas."}
+{"id": "G-033", "pergunta": "Quais são as 5 UFs (sigla da UF) com maior total de salas de aula utilizadas em escolas em atividade no Brasil? Retorne a sigla da UF e o total de salas utilizadas."}
+{"id": "G-034", "pergunta": "Quais são as 5 UFs (nome da UF) com maior número de escolas rurais em atividade no Brasil? Retorne o nome da UF e a quantidade de escolas."}
+{"id": "G-035", "pergunta": "Quais são os 5 municípios do Ceará com maior total de matrículas da educação básica em escolas em atividade? Retorne o nome do município e o total de matrículas."}
+{"id": "G-036", "pergunta": "Quais são os 10 municípios do Brasil com maior total de matrículas da educação básica em escolas em atividade? Retorne o nome do município, a sigla da UF e o total de matrículas."}
+{"id": "G-037", "pergunta": "Quais são as 5 escolas em atividade no Brasil com maior número de matrículas da educação básica? Retorne o nome da escola e o total de matrículas."}
+{"id": "G-038", "pergunta": "Quais são as 5 UFs (sigla da UF) com maior percentual de escolas em atividade que possuem laboratório de ciências? Retorne a sigla da UF e o percentual."}
+{"id": "G-039", "pergunta": "Quais são os 5 municípios da Bahia com maior total de docentes da educação básica em escolas públicas em atividade? Retorne o nome do município e o total de docentes."}
+{"id": "G-040", "pergunta": "Entre os municípios brasileiros com pelo menos 500 mil habitantes, quais são os 5 com maior razão entre o total de matrículas da educação básica e o total de turmas da educação básica nas escolas em atividade? Retorne o nome do município, a sigla da UF e a razão."}
+{"id": "G-041", "pergunta": "Qual é a razão entre o total de matrículas da educação básica e o total de salas de aula utilizadas nas escolas em atividade de São Paulo?"}
+{"id": "G-042", "pergunta": "Qual é a razão entre o total de matrículas da educação básica e o total de docentes da educação básica nas escolas estaduais em atividade de Minas Gerais?"}
+{"id": "G-043", "pergunta": "Qual é a razão entre o total de matrículas da educação infantil e o total de turmas da educação infantil nas escolas municipais em atividade do Rio de Janeiro?"}
+{"id": "G-044", "pergunta": "Qual é a razão entre o total de matrículas do ensino médio regular e o total de docentes do ensino médio regular nas escolas federais em atividade do Brasil?"}
+{"id": "G-045", "pergunta": "Qual é a razão entre o total de turmas da educação básica e o total de salas de aula utilizadas nas escolas públicas em atividade do Amazonas?"}
+{"id": "G-046", "pergunta": "Para cada dependência administrativa (código da dependência administrativa), qual é a razão entre o total de matrículas da educação básica e o total de docentes da educação básica nas escolas em atividade do Brasil?"}
+{"id": "G-047", "pergunta": "Para cada região do Brasil (nome da região), qual é a razão entre o total de matrículas do ensino fundamental e o total de turmas do ensino fundamental nas escolas públicas em atividade?"}
+{"id": "G-048", "pergunta": "Para cada UF (sigla da UF), qual é a razão entre o total de matrículas da EJA e o total de docentes da EJA nas escolas em atividade do Brasil?"}
+{"id": "G-049", "pergunta": "Quantas escolas em atividade no Paraná estão localizadas em municípios com população superior a 100 mil habitantes?"}
+{"id": "G-050", "pergunta": "Qual é o total de matrículas da educação básica em escolas em atividade nos municípios de Minas Gerais com população inferior a 20 mil habitantes?"}
+{"id": "G-051", "pergunta": "Quantas escolas em atividade existem por 100 mil habitantes no estado do Espírito Santo?"}
+{"id": "G-052", "pergunta": "Quantas matrículas da educação básica em escolas em atividade existem por mil habitantes no estado de Pernambuco?"}
+{"id": "G-053", "pergunta": "Para cada UF (sigla da UF), quantas escolas em atividade existem por 100 mil habitantes?"}
+{"id": "G-054", "pergunta": "Para cada UF (sigla da UF), quantas matrículas da educação básica em escolas em atividade existem por mil habitantes?"}
+{"id": "G-055", "pergunta": "Entre os municípios de São Paulo com pelo menos 200 mil habitantes, quais são os 5 com maior número de matrículas da educação básica em escolas em atividade por mil habitantes? Retorne o nome do município e o número de matrículas por mil habitantes."}
+{"id": "G-056", "pergunta": "Entre os municípios do Rio Grande do Sul com pelo menos 100 mil habitantes, quais são os 5 com mais docentes da educação básica em escolas públicas em atividade por 10 mil habitantes? Retorne o nome do município e o número de docentes por 10 mil habitantes."}
+{"id": "G-057", "pergunta": "Qual é a diferença entre o número de escolas urbanas e o número de escolas rurais em atividade no Brasil (urbanas menos rurais)?"}
+{"id": "G-058", "pergunta": "Qual é a razão entre o número de escolas municipais e o número de escolas estaduais em atividade no Maranhão (municipais divididas por estaduais)?"}
+{"id": "G-059", "pergunta": "Qual é a diferença entre o total de matrículas da educação básica nas escolas públicas e nas escolas privadas em atividade de Santa Catarina (públicas menos privadas)?"}
+{"id": "G-060", "pergunta": "Qual é a diferença, em pontos percentuais, entre o percentual de escolas urbanas e o percentual de escolas rurais em atividade com acesso à internet no Pará (urbanas menos rurais)?"}
+{"id": "G-061", "pergunta": "Qual é a razão entre o total de matrículas da educação básica de estudantes do sexo feminino e do sexo masculino nas escolas em atividade do Brasil (feminino dividido por masculino)?"}
+{"id": "G-062", "pergunta": "Para cada região do Brasil (nome da região), qual é a diferença, em pontos percentuais, entre o percentual de escolas privadas e o percentual de escolas públicas em atividade que possuem biblioteca (privadas menos públicas)?"}
+{"id": "G-063", "pergunta": "Qual é a diferença entre a razão de alunos da educação básica por turma nas escolas estaduais e nas escolas municipais em atividade de Goiás (estaduais menos municipais, calculando em cada rede o total de matrículas dividido pelo total de turmas)?"}
+{"id": "G-064", "pergunta": "Para cada região do Brasil (nome da região), qual é a razão entre o total de docentes da educação básica em escolas urbanas e em escolas rurais em atividade (urbanas divididas por rurais)?"}
+{"id": "G-065", "pergunta": "Quais UFs (sigla da UF) possuem mais de 10 mil escolas em atividade?"}
+{"id": "G-066", "pergunta": "Quantos municípios brasileiros possuem todas as suas escolas em atividade com acesso à internet?"}
+{"id": "G-067", "pergunta": "Quantos municípios brasileiros não possuem nenhuma escola em atividade com laboratório de ciências?"}
+{"id": "G-068", "pergunta": "Quais UFs (sigla da UF) têm percentual de escolas em atividade com esgoto ligado à rede pública acima da média nacional de escolas em atividade com esgoto ligado à rede pública (calculada sobre todas as escolas em atividade do país)? Retorne a sigla da UF e o percentual, ordenados do maior para o menor percentual."}
+{"id": "G-069", "pergunta": "Em Roraima, quais municípios têm total de matrículas da educação básica em escolas em atividade acima da média de matrículas por município do próprio estado? Retorne o nome do município e o total de matrículas, em ordem decrescente de matrículas."}
+{"id": "G-071", "pergunta": "Para cada UF (sigla da UF) que tenha mais de 200 municípios nessa condição, quantos municípios possuem todas as suas escolas em atividade com fornecimento de água potável? Retorne a sigla da UF e a quantidade de municípios."}
+{"id": "G-072", "pergunta": "Quantas escolas em atividade no Brasil têm um número de matrículas da educação básica estritamente acima da média de matrículas da educação básica por escola em atividade de sua própria UF?"}
+{"id": "G-073", "pergunta": "Quantas matrículas de creche existem nas escolas municipais em atividade do Rio de Janeiro?"}
+{"id": "G-074", "pergunta": "Quantas matrículas da educação básica em tempo integral existem nas escolas estaduais em atividade de Pernambuco?"}
+{"id": "G-075", "pergunta": "Quantas matrículas de pré-escola existem nas escolas públicas em atividade do Distrito Federal?"}
+{"id": "G-076", "pergunta": "Qual é o percentual de matrículas da educação básica em turno noturno nas escolas estaduais em atividade de Minas Gerais (total de matrículas no turno noturno dividido pelo total de matrículas da educação básica)?"}
+{"id": "G-077", "pergunta": "Qual é a soma de matrículas da educação básica de estudantes declarados de cor/raça preta ou parda nas escolas públicas em atividade do Maranhão?"}
+{"id": "G-078", "pergunta": "Para cada região do Brasil (nome da região), qual é o total de matrículas da educação especial em escolas em atividade?"}
+{"id": "G-079", "pergunta": "Para cada UF da região Norte (sigla da UF), qual é o percentual das matrículas da educação básica em escolas em atividade que corresponde a estudantes declarados indígenas?"}
+{"id": "G-080", "pergunta": "Para cada região do Brasil (nome da região), qual é a razão entre o total de matrículas dos anos finais do ensino fundamental e o total de matrículas dos anos iniciais do ensino fundamental nas escolas em atividade (anos finais divididos por anos iniciais)?"}

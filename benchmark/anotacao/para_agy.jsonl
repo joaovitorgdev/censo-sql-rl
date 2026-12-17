@@ -1,0 +1,80 @@
+{"id": "X-001", "pergunta": "Quantas escolas municipais em atividade há no Piauí?"}
+{"id": "X-002", "pergunta": "Quantas escolas rurais públicas em atividade existem no Acre?"}
+{"id": "X-003", "pergunta": "Quantas matrículas da educação básica há nas escolas estaduais em atividade do Ceará?"}
+{"id": "X-004", "pergunta": "Quantas escolas privadas em atividade existem em Manaus, no Amazonas?"}
+{"id": "X-005", "pergunta": "Quantas matrículas da educação básica existem nas escolas municipais rurais em atividade do Pará?"}
+{"id": "X-006", "pergunta": "Quantas escolas estaduais em atividade há no Rio Grande do Sul?"}
+{"id": "X-007", "pergunta": "Quantas matrículas da educação básica há nas escolas públicas urbanas em atividade de Goiás?"}
+{"id": "X-008", "pergunta": "Quantas escolas em atividade há no Distrito Federal?"}
+{"id": "X-009", "pergunta": "Quantas escolas em atividade do Maranhão têm biblioteca e laboratório de informática?"}
+{"id": "X-010", "pergunta": "Quantas escolas rurais em atividade do Amapá têm água potável ou esgoto ligado à rede pública?"}
+{"id": "X-011", "pergunta": "Quantas escolas em atividade do Paraná não têm banheiro acessível?"}
+{"id": "X-012", "pergunta": "Quantas escolas municipais em atividade da Bahia têm internet para os alunos e banda larga?"}
+{"id": "X-013", "pergunta": "Quantas escolas em atividade de Roraima têm quadra ou parque infantil, mas não têm biblioteca?"}
+{"id": "X-014", "pergunta": "Quantas escolas privadas em atividade de Santa Catarina têm cozinha e refeitório?"}
+{"id": "X-015", "pergunta": "Quantas escolas em atividade do Mato Grosso do Sul têm computador e internet, mas não têm internet disponível para os alunos?"}
+{"id": "X-016", "pergunta": "Quantas escolas em atividade de Pernambuco têm rampas e banheiro, sem marcar ausência de recursos de acessibilidade?"}
+{"id": "X-017", "pergunta": "Qual é o percentual de escolas em atividade no Brasil que têm biblioteca?"}
+{"id": "X-018", "pergunta": "Qual é o percentual de escolas municipais em atividade do Ceará que oferecem alimentação escolar?"}
+{"id": "X-019", "pergunta": "Qual é o percentual de escolas rurais em atividade do Pará que têm água potável?"}
+{"id": "X-020", "pergunta": "Qual percentual das escolas públicas em atividade do Paraná tem acesso à internet?"}
+{"id": "X-021", "pergunta": "Entre as escolas estaduais em atividade da Bahia, qual percentual tem laboratório de ciências?"}
+{"id": "X-022", "pergunta": "Qual percentual das escolas em atividade do Amazonas tem banheiro acessível?"}
+{"id": "X-023", "pergunta": "Qual é o percentual de escolas privadas em atividade do Rio Grande do Sul que têm internet para os alunos e banda larga?"}
+{"id": "X-024", "pergunta": "Qual percentual das escolas municipais em atividade de Goiás tem sala de recursos para atendimento educacional especializado?"}
+{"id": "X-025", "pergunta": "Quantas escolas em atividade há em cada região geográfica?"}
+{"id": "X-026", "pergunta": "Quantas escolas em atividade há em cada rede administrativa no Acre?"}
+{"id": "X-027", "pergunta": "Quantas escolas rurais em atividade existem em cada estado da região Nordeste?"}
+{"id": "X-028", "pergunta": "Quantas matrículas da educação básica há em cada dependência administrativa no Mato Grosso?"}
+{"id": "X-029", "pergunta": "Quantas escolas em atividade há em cada localização no Espírito Santo?"}
+{"id": "X-030", "pergunta": "Quantas matrículas da educação básica existem em cada estado da região Sul, somando as escolas em atividade?"}
+{"id": "X-031", "pergunta": "Quantas escolas públicas em atividade há em cada localização no Tocantins?"}
+{"id": "X-032", "pergunta": "Quantas matrículas de educação infantil existem em cada estado da região Norte, considerando as escolas em atividade?"}
+{"id": "X-033", "pergunta": "Quais são os cinco municípios do Piauí com mais escolas em atividade?"}
+{"id": "X-034", "pergunta": "Quais são os oito municípios do Amazonas com mais matrículas da educação básica nas escolas em atividade?"}
+{"id": "X-035", "pergunta": "Quais são as cinco escolas em atividade do Acre com mais matrículas da educação básica?"}
+{"id": "X-036", "pergunta": "Quais são os dez municípios da Bahia com mais docentes da educação básica nas escolas em atividade?"}
+{"id": "X-037", "pergunta": "Quais são os cinco estados do Centro-Oeste com mais escolas em atividade?"}
+{"id": "X-038", "pergunta": "Quais são os oito municípios do Ceará com mais turmas da educação básica nas escolas em atividade?"}
+{"id": "X-039", "pergunta": "Quais são as dez escolas estaduais em atividade de Santa Catarina com mais matrículas do ensino médio regular?"}
+{"id": "X-040", "pergunta": "Quais são os cinco municípios do Pará com mais matrículas de educação infantil nas escolas em atividade?"}
+{"id": "X-041", "pergunta": "Qual é a média de alunos por turma da educação básica nas escolas em atividade do Brasil?"}
+{"id": "X-042", "pergunta": "Qual é a média de alunos por docente da educação básica nas escolas públicas em atividade de Minas Gerais?"}
+{"id": "X-043", "pergunta": "Qual é a média de matrículas da educação básica por sala utilizada nas escolas em atividade do Paraná?"}
+{"id": "X-044", "pergunta": "Qual é a média de alunos por turma de ensino fundamental nas escolas em atividade do Maranhão?"}
+{"id": "X-045", "pergunta": "Qual é a média de matrículas de educação infantil por docente dessa etapa nas escolas em atividade do Rio Grande do Sul?"}
+{"id": "X-046", "pergunta": "Qual é a média de alunos por turma do ensino médio regular nas escolas em atividade do Amazonas?"}
+{"id": "X-047", "pergunta": "Qual é a média de alunos por docente do ensino fundamental nas escolas municipais em atividade da Bahia?"}
+{"id": "X-048", "pergunta": "Qual é a média de matrículas da educação básica por sala utilizada nas escolas em atividade de Goiás?"}
+{"id": "X-049", "pergunta": "Quais são os dez municípios do Ceará com mais matrículas da educação básica por mil habitantes, considerando as escolas em atividade?"}
+{"id": "X-050", "pergunta": "Quais são os oito municípios do Pará com mais escolas em atividade por 100 mil habitantes?"}
+{"id": "X-051", "pergunta": "Quais são os dez municípios do Rio Grande do Sul com mais matrículas de ensino fundamental por mil habitantes nas escolas em atividade?"}
+{"id": "X-052", "pergunta": "Quais são os dez municípios do Amazonas com mais escolas públicas em atividade por 100 mil habitantes?"}
+{"id": "X-053", "pergunta": "Quais são os oito municípios de Goiás com mais matrículas de educação infantil por mil habitantes nas escolas em atividade?"}
+{"id": "X-054", "pergunta": "Quais são os dez municípios de Santa Catarina com mais matrículas da educação básica por mil habitantes nas escolas municipais em atividade?"}
+{"id": "X-055", "pergunta": "Quais são os cinco municípios do Mato Grosso com mais docentes da educação básica por mil habitantes nas escolas em atividade?"}
+{"id": "X-056", "pergunta": "Quais são os oito municípios de Pernambuco com mais escolas rurais em atividade por 100 mil habitantes?"}
+{"id": "X-057", "pergunta": "Quantas matrículas da educação básica a mais há nas escolas urbanas em atividade do Brasil do que nas rurais?"}
+{"id": "X-058", "pergunta": "Qual é a razão entre o número de escolas estaduais e municipais em atividade no Acre?"}
+{"id": "X-059", "pergunta": "Quantas escolas urbanas a mais que rurais estão em atividade no Tocantins?"}
+{"id": "X-060", "pergunta": "Qual é a razão entre as matrículas da educação básica nas escolas municipais e estaduais em atividade do Pará?"}
+{"id": "X-061", "pergunta": "Qual é a diferença entre o número de escolas públicas e privadas em atividade em Roraima?"}
+{"id": "X-062", "pergunta": "Qual é a razão entre as matrículas de educação infantil nas escolas rurais e urbanas em atividade da Bahia?"}
+{"id": "X-063", "pergunta": "Quantas matrículas do ensino médio regular a mais há nas escolas estaduais do que nas municipais em atividade de Goiás?"}
+{"id": "X-064", "pergunta": "Qual é a razão entre a quantidade de turmas da educação básica nas escolas públicas e privadas em atividade do Paraná?"}
+{"id": "X-065", "pergunta": "Quantos municípios do Piauí têm mais de 20 escolas municipais em atividade?"}
+{"id": "X-066", "pergunta": "Quantos municípios do Amazonas têm pelo menos uma escola em atividade e todas essas escolas têm água potável?"}
+{"id": "X-067", "pergunta": "Quantos municípios do Paraná têm pelo menos uma escola em atividade sem biblioteca?"}
+{"id": "X-068", "pergunta": "Quantos municípios da Bahia têm matrículas da educação básica acima da média municipal do estado, somando as escolas em atividade?"}
+{"id": "X-069", "pergunta": "Quantos municípios de Santa Catarina têm escolas em atividade, mas nenhuma delas oferece educação de jovens e adultos?"}
+{"id": "X-070", "pergunta": "Quantos municípios de Goiás têm pelo menos uma escola rural em atividade com laboratório de informática?"}
+{"id": "X-071", "pergunta": "Quantos municípios do Rio Grande do Sul têm média de matrículas da educação básica por escola em atividade acima de 500?"}
+{"id": "X-072", "pergunta": "Quantos municípios de Pernambuco têm todas as escolas municipais em atividade com internet para os alunos?"}
+{"id": "X-073", "pergunta": "Quantas matrículas em creche há nas escolas em atividade do Ceará?"}
+{"id": "X-074", "pergunta": "Quantas matrículas em pré-escola há nas escolas municipais em atividade do Acre?"}
+{"id": "X-075", "pergunta": "Quantas matrículas dos anos iniciais do ensino fundamental há nas escolas em atividade do Pará?"}
+{"id": "X-076", "pergunta": "Quantas matrículas dos anos finais do ensino fundamental há nas escolas públicas em atividade de Roraima?"}
+{"id": "X-077", "pergunta": "Quantas matrículas do ensino médio regular há nas escolas em atividade de Santa Catarina?"}
+{"id": "X-078", "pergunta": "Quantas matrículas da educação de jovens e adultos há nas escolas em atividade do Mato Grosso do Sul?"}
+{"id": "X-079", "pergunta": "Quantas matrículas indígenas da educação básica há nas escolas em atividade do Amazonas?"}
+{"id": "X-080", "pergunta": "Quantas matrículas da educação básica em tempo integral há nas escolas em atividade da região Centro-Oeste?"}
