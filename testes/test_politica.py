@@ -67,7 +67,7 @@ def test_comentario_depois_do_ponto_e_virgula_nao_conta_como_segunda_consulta():
     "lixo",
     [
         "SELECT sg_uf FROM escola WHERE sg_uf IN ('MG', 'PE', 'PA",  # resposta cortada no meio de uma string
-        "SELECT \"coluna FROM escola",
+        'SELECT "coluna FROM escola',
         "SELECT * FROM escola WHERE x = $$",
         "```",
         "SELECT (((((",

@@ -3,7 +3,7 @@
 Regras, porque "igual" precisa ser explícito:
 - sem ORDER BY externo na consulta ouro, as linhas são um multiconjunto (ordem não importa, duplicata conta);
 - a ordem das colunas não importa, só o conteúdo de cada coluna;
-- números se comparam pelo valor (3 == 3.0, Decimal == float) com tolerância relativa de 1e-6;
+- números inteiros se comparam exatamente (3 == 3.0); os demais com 6 algarismos significativos;
 - NULL só é igual a NULL; texto não vira número; booleano não é inteiro.
 """
 
@@ -27,8 +27,10 @@ def _normalizar(valor: object) -> tuple:
         numero = float(valor)
         if math.isnan(numero):
             return ("nan",)
-        if numero == 0 or math.isinf(numero):
+        if math.isinf(numero):
             return ("num", numero)
+        if numero.is_integer() and abs(numero) < 2**53:
+            return ("num", int(valor))  # contagens se comparam exatamente: 46018380 != 46018381
         return ("num", float(f"{numero:.{_CASAS}g}"))
     if isinstance(valor, str):
         return ("txt", valor)

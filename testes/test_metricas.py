@@ -55,3 +55,8 @@ def test_pede_ordem_so_com_order_by_externo():
     assert pede_ordem("SELECT a FROM t ORDER BY a")
     assert not pede_ordem("SELECT a FROM (SELECT a FROM t ORDER BY a LIMIT 3) s")
     assert not pede_ordem("SELECT COUNT(*) FROM t")
+
+
+def test_contagem_grande_errada_por_uma_unidade_nao_empata():
+    assert not resultados_iguais([(46018380,)], [(46018381,)], ordenado=False)
+    assert resultados_iguais([(46018380,)], [(46018380.0,)], ordenado=False)
