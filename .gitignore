@@ -8,3 +8,4 @@ dados/bruto/
 dados/*.duckdb
 modelos/
 resultados/*.jsonl
+*.log
