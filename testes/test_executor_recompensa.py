@@ -59,6 +59,12 @@ def test_extrair_sql_de_bloco_markdown():
     assert extrair_sql("") is None
 
 
+def test_extrair_sql_ignora_o_raciocinio_em_think():
+    texto = "<think>Talvez:\n```sql\nSELECT 2\n```\nnão.</think>\n\n```sql\nSELECT 1\n```"
+    assert extrair_sql(texto) == "SELECT 1"
+    assert extrair_sql("<think>pensando sem terminar") is None
+
+
 def test_recompensa_binaria_por_resultado(executor):
     ouro = "SELECT COUNT(*) FROM escola WHERE tp_dependencia = 2"
     assert (

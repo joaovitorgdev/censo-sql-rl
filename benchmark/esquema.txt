@@ -1,0 +1,115 @@
+# docente
+  co_entidade BIGINT -- Código da Escola
+  qt_doc_bas BIGINT -- Número de Docentes da Educação Básica
+  qt_doc_inf BIGINT -- Número de Docentes da Educação Infantil
+  qt_doc_fund BIGINT -- Número de Docentes do Ensino Fundamental
+  qt_doc_med BIGINT -- Número de Docentes do Ensino Médio Regular
+  qt_doc_prof BIGINT -- Número de Docentes da Educação Profissional
+  qt_doc_eja BIGINT -- Número de Docentes da Educação de Jovens e Adultos (EJA)
+
+# escola
+  co_entidade BIGINT -- Código da Escola
+  no_entidade VARCHAR -- Nome da Escola
+  co_regiao BIGINT -- Código da Região Geográfica
+  no_regiao VARCHAR -- Nome da Região Geográfica
+  co_uf BIGINT -- Código da Unidade da Federação
+  sg_uf VARCHAR -- Sigla da Unidade da Federação
+  no_uf VARCHAR -- Nome da Unidade da Federação
+  co_municipio BIGINT -- Código do Município
+  no_municipio VARCHAR -- Nome do Município
+  tp_dependencia BIGINT -- Dependência Administrativa. Valores: 1=Federal; 2=Estadual; 3=Municipal; 4=Privada
+  tp_categoria_escola_privada BIGINT -- Categoria da escola privada. Valores: 1=Particular; 2=Comunitária; 3=Confessional; 4=Filantrópica; - Não aplicável para escolas públicas
+  tp_localizacao BIGINT -- Localização. Valores: 1=Urbana; 2=Rural
+  tp_localizacao_diferenciada BIGINT -- Localização diferenciada da escola. Valores: 0=A escola não está em área de localização diferenciada; 1=Área de assentamento; 2=Terra indígena; 3=Comunidade quilombola; 8=Área onde se localizam povos e comunidades tradicionais
+  tp_situacao_funcionamento BIGINT -- Situação de funcionamento. Valores: 1=Em Atividade; 2=Paralisada; 3=Extinta (ano do Censo); 4=Extinta em Anos Anteriores
+  in_agua_potavel BIGINT -- Fornece água potável para o consumo humano. Valores: 0=Não; 1=Sim
+  in_energia_rede_publica BIGINT -- Abastecimento de energia elétrica - Rede pública. Valores: 0=Não; 1=Sim
+  in_esgoto_rede_publica BIGINT -- Esgoto sanitário - Rede pública. Valores: 0=Não; 1=Sim
+  in_lixo_servico_coleta BIGINT -- Destinação do lixo - Serviço de coleta. Valores: 0=Não; 1=Sim
+  in_banheiro BIGINT -- Dependências físicas existentes e utilizadas na escola - Banheiro. Valores: 0=Não; 1=Sim
+  in_banheiro_pne BIGINT -- Dependências físicas existentes e utilizadas na escola - Banheiro acessível, adequado ao uso de pessoas com deficiência ou mobilidade reduzida. Valores: 0=Não; 1=Sim
+  in_biblioteca BIGINT -- Dependências físicas existentes e utilizadas na escola - Biblioteca. Valores: 0=Não; 1=Sim
+  in_sala_leitura BIGINT -- Dependências físicas existentes e utilizadas na escola - Sala de leitura. Valores: 0=Não; 1=Sim
+  in_laboratorio_ciencias BIGINT -- Dependências físicas existentes e utilizadas na escola - Laboratório de ciências. Valores: 0=Não; 1=Sim
+  in_laboratorio_informatica BIGINT -- Dependências físicas existentes e utilizadas na escola - Laboratório de informática. Valores: 0=Não; 1=Sim
+  in_quadra_esportes BIGINT -- Dependências físicas existentes e utilizadas na escola - Quadra de esportes coberta ou descoberta. Valores: 0=Não; 1=Sim
+  in_parque_infantil BIGINT -- Dependências físicas existentes e utilizadas na escola - Parque infantil. Valores: 0=Não; 1=Sim
+  in_refeitorio BIGINT -- Dependências físicas existentes e utilizadas na escola - Refeitório. Valores: 0=Não; 1=Sim
+  in_cozinha BIGINT -- Dependências físicas existentes e utilizadas na escola - Cozinha. Valores: 0=Não; 1=Sim
+  in_sala_professor BIGINT -- Dependências físicas existentes e utilizadas na escola - Sala de professores. Valores: 0=Não; 1=Sim
+  in_sala_atendimento_especial BIGINT -- Dependências físicas existentes e utilizadas na escola - Sala de Recursos Multifuncionais para Atendimento Educacional Especializado (AEE). Valores: 0=Não; 1=Sim
+  in_acessibilidade_rampas BIGINT -- Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Rampas. Valores: 0=Não; 1=Sim
+  in_acessibilidade_inexistente BIGINT -- Recursos de acessibilidade para pessoas com deficiência ou mobilidade reduzida nas vias de circulação interna na escola - Nenhum dos recursos de acessibilidade listados. Valores: 0=Não; 1=Sim
+  qt_salas_utilizadas BIGINT -- Número de salas de aula utilizadas na escola (dentro e fora do prédio)
+  qt_salas_utiliza_climatizadas BIGINT -- Condições das salas de aula utilizadas na escola (dentro e fora do prédio escolar) - Número de salas de aula climatizadas
+  in_computador BIGINT -- Equipamentos existentes na escola para uso técnico e administrativo - Computador. Valores: 0=Não; 1=Sim
+  qt_desktop_aluno BIGINT -- Quantidade de computadores em uso pelos alunos - Computador de mesa (desktop). Valores: 88888=registro com marcação de valor extremo (valor superior ao limite máximo de 4 equipamentos para cada 3 matrículas - foram marcados apenas valores>3)
+  qt_comp_portatil_aluno BIGINT -- Quantidade de computadores em uso pelos alunos - Computador portátil. Valores: 88888=registro com marcação de valor extremo (valor superior ao limite máximo de 4 equipamentos para cada 3 matrículas - foram marcados apenas valores>3)
+  qt_tablet_aluno BIGINT -- Quantidade de computadores em uso pelos alunos - Tablet. Valores: 88888=registro com marcação de valor extremo (valor superior ao limite máximo de 4 equipamentos para cada 3 matrículas - foram marcados apenas valores>3)
+  in_internet BIGINT -- Acesso à Internet. Valores: 0=Não; 1=Sim
+  in_internet_alunos BIGINT -- Acesso à Internet - Para uso dos alunos. Valores: 0=Não; 1=Sim
+  in_banda_larga BIGINT -- Internet Banda Larga. Valores: 0=Não; 1=Sim; - Não aplicável para escolas sem acesso à internet
+  in_alimentacao BIGINT -- Alimentação escolar para os alunos - PNAE/FNDE. Valores: 0=Não oferece; 1=Oferece
+  qt_prof_psicologo BIGINT -- Quantidade de profissionais que atuam na escola - Psicólogo(a) Escolar. Valores: 88888=registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula)
+  qt_prof_bibliotecario BIGINT -- Quantidade de profissionais que atuam na escola - Bibliotecário(a), auxiliar de biblioteca ou monitor(a) da sala de leitura. Valores: 88888=registro com marcação de valor extremo (valor superior ao limite máximo* definido com base na distribuição da razão de profissionais por matrícula)
+  in_educacao_indigena BIGINT -- Escola Indígena. Valores: 0=Não; 1=Sim
+  in_orgao_gremio_estudantil BIGINT -- Órgãos colegiados em funcionamento na escola - Grêmio Estudantil. Valores: 0=Não; 1=Sim
+  in_regular BIGINT -- Ensino Regular - Modo, maneira ou metodologia de ensino correspondente às turmas com etapas de escolarização consecutivas, Creche ao Ensino Médio. Valores: 0=Não; 1=Sim
+  in_eja BIGINT -- Educação de Jovens e Adultos (EJA) - Modo, maneira ou metodologia de ensino correspondente às turmas destinadas a pessoas que não cursaram o ensino fundamental e/ou médio em idade própria.. Valores: 0=Não; 1=Sim
+  in_profissionalizante BIGINT -- Educação Profissional - Modo profissionalizante de ensino correspondente às turmas do Ensino Médio articulado ao Itinerário Formativo Técnico Profissional - Curso Técnico, Ensino Médio Normal/Magistério, Curso Técnico Concomitante, Curso Técnico Subsequente, Curso Técnico Integrado à EJA de Nível Médio, Itinerário Formativo Técnico Profissional Exclusivo - Curso Técnico (não articulado ao ensino médio regular), Curso FIC Concomitante, Curso FIC Integrado à EJA de Nível Fundamental, Curso FIC Integrado à EJA de Nível Médio, Ensino Médio articulado ao Itinerário Formativo Técnico Profissional - Qualificação Profissional e Itinerário Formativo Técnico Profissional Exclusivo - Qualificação Profissional (não articulado ao ensino médio regular).. Valores: 0=Não; 1=Sim
+  in_mediacao_ead BIGINT -- Mediação didático-pedagógica oferecida pela escola - Educação a Distância - EAD. Valores: 0=Não; 1=Sim
+
+# matricula
+  co_entidade BIGINT -- Código da Escola
+  qt_mat_bas BIGINT -- Número de Matrículas da Educação Básica
+  qt_mat_inf BIGINT -- Número de Matrículas da Educação Infantil
+  qt_mat_inf_cre BIGINT -- Número de Matrículas da Educação Infantil - Creche
+  qt_mat_inf_pre BIGINT -- Número de Matrículas da Educação Infantil - Pré-Escola
+  qt_mat_fund BIGINT -- Número de Matrículas do Ensino Fundamental
+  qt_mat_fund_ai BIGINT -- Número de Matrículas do Ensino Fundamental - Anos Iniciais
+  qt_mat_fund_af BIGINT -- Número de Matrículas do Ensino Fundamental - Anos Finais
+  qt_mat_med BIGINT -- Número de Matrículas do Ensino Médio Regular
+  qt_mat_prof BIGINT -- Número de Matrículas da Educação Profissional
+  qt_mat_eja BIGINT -- Número de Matrículas da Educação de Jovens e Adultos (EJA)
+  qt_mat_esp BIGINT -- Número de Matrículas da Educação Especial
+  qt_mat_bas_fem BIGINT -- Número de Matrículas da Educação Básica - Feminino
+  qt_mat_bas_masc BIGINT -- Número de Matrículas da Educação Básica - Masculino
+  qt_mat_bas_branca BIGINT -- Número de Matrículas da Educação Básica - Cor/Raça Branca
+  qt_mat_bas_preta BIGINT -- Número de Matrículas da Educação Básica - Cor/Raça Preta
+  qt_mat_bas_parda BIGINT -- Número de Matrículas da Educação Básica - Cor/Raça Parda
+  qt_mat_bas_indigena BIGINT -- Número de Matrículas da Educação Básica - Cor/Raça Indígena
+  qt_mat_bas_int BIGINT -- Número de Matrículas da Educação Básica - Tempo Integral
+  qt_mat_bas_n BIGINT -- Número de Matrículas da Educação Básica - Turno Noturno
+  qt_mat_bas_ead BIGINT -- Número de Matrículas da Educação Básica - Turno não aplicável para turmas semipresenciais ou de Educação a Distância (EAD)
+  qt_transp_publico BIGINT -- Número de Matrículas da Educação Básica de alunos que utilizam transporte escolar público
+
+# municipio
+  co_municipio BIGINT -- Código IBGE do município
+  no_municipio VARCHAR -- Nome do município
+  co_uf BIGINT -- Código IBGE da UF
+  sg_uf VARCHAR -- Sigla da UF
+  no_uf VARCHAR -- Nome da UF
+  populacao BIGINT -- População estimada pelo IBGE em 2025
+
+# turma
+  co_entidade BIGINT -- Código da Escola
+  qt_tur_bas BIGINT -- Número de Turmas da Educação Básica
+  qt_tur_inf BIGINT -- Número de Turmas da Educação Infantil
+  qt_tur_fund BIGINT -- Número de Turmas do Ensino Fundamental
+  qt_tur_med BIGINT -- Número de Turmas do Ensino Médio Regular
+  qt_tur_prof BIGINT -- Número de Turmas da Educação Profissional
+  qt_tur_eja BIGINT -- Número de Turmas da Educação de Jovens e Adultos (EJA)
+
+# chaves
+  matricula.co_entidade = escola.co_entidade
+  docente.co_entidade = escola.co_entidade
+  turma.co_entidade = escola.co_entidade
+  escola.co_municipio = municipio.co_municipio
+
+Convenções (Censo Escolar 2025, DuckDB):
+- "Escola" sem outra qualificação significa escola em atividade (tp_situacao_funcionamento = 1).
+- Rede pública = tp_dependencia IN (1, 2, 3); rede privada = tp_dependencia = 4.
+- Percentual vai de 0 a 100. Não arredonde nada, a não ser que a pergunta peça.
+- Devolva só as colunas pedidas, na ordem em que aparecem na pergunta. Em rankings, devolva o nome e o valor.
+- Use ORDER BY só quando a pergunta pedir ordem ou ranking.
+- Contagens nulas (NULL) ficam de fora das somas e médias, como o SQL já faz.

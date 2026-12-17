@@ -11,6 +11,7 @@ ESCOLAS = [  # co_entidade, sg_uf, co_municipio, qt_desktop_aluno
     (2, "RR", 1400100, 88888),
     (3, "AP", 1600303, 5),
     (4, "MG", 3106200, 7),
+    (5, None, 1400100, 1),  # escola sem UF no CSV, como uma de 2025
 ]
 
 
@@ -19,12 +20,24 @@ def origem(tmp_path):
     def gravar(tabela, linhas):
         colunas = COLUNAS[tabela]
         texto = (
-            ";".join(colunas) + "\n" + "\n".join(";".join(str(linha.get(c, 0)) for c in colunas) for linha in linhas)
+            ";".join(colunas)
+            + "\n"
+            + "\n".join(
+                ";".join(str(linha.get(c, 0) if linha.get(c, 0) is not None else "") for c in colunas)
+                for linha in linhas
+            )
         )
         (tmp_path / f"Tabela_{ARQUIVOS[tabela]}_2025_V2.csv").write_bytes(texto.encode("latin-1"))
 
     escolas = [
-        {"CO_ENTIDADE": e, "SG_UF": uf, "CO_MUNICIPIO": m, "NO_MUNICIPIO": "São João", "QT_DESKTOP_ALUNO": d}
+        {
+            "CO_ENTIDADE": e,
+            "SG_UF": uf,
+            "NO_REGIAO": uf and "Norte",
+            "CO_MUNICIPIO": m,
+            "NO_MUNICIPIO": "São João",
+            "QT_DESKTOP_ALUNO": d,
+        }
         for e, uf, m, d in ESCOLAS
     ]
     gravar("escola", escolas)
@@ -61,3 +74,11 @@ def test_coluna_ausente_no_csv_falha_com_mensagem_clara(origem, tmp_path):
     (origem / "Tabela_Turma_2025_V2.csv").write_bytes(b"CO_ENTIDADE;QT_TUR_BAS\n1;2\n")
     with pytest.raises(ValueError, match="turma: colunas ausentes"):
         construir(tmp_path / "x.duckdb", origem)
+
+
+def test_escola_sem_uf_herda_uf_e_regiao_do_municipio(origem, tmp_path):
+    banco = tmp_path / "censo.duckdb"
+    construir(banco, origem)
+    con = duckdb.connect(str(banco), read_only=True)
+    assert con.execute("SELECT sg_uf, no_regiao FROM escola WHERE co_entidade = 5").fetchall() == [("RR", "Norte")]
+    con.close()

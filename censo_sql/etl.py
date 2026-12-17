@@ -103,6 +103,16 @@ def construir(
     con = duckdb.connect(str(destino))
     filtro = f"WHERE sg_uf IN ({', '.join(repr(u) for u in ufs)})" if ufs else ""
     con.execute(f"CREATE TABLE escola AS SELECT * FROM ({_select(con, origem, 'escola')}) {filtro}")
+    # há escola sem UF nem região no CSV: completa com os dados das outras escolas do mesmo município
+    con.execute("""
+        UPDATE escola e SET co_uf = r.co_uf, sg_uf = r.sg_uf, no_uf = r.no_uf, co_regiao = r.co_regiao,
+                            no_regiao = r.no_regiao, no_municipio = r.no_municipio
+        FROM (SELECT co_municipio, any_value(co_uf) AS co_uf, any_value(sg_uf) AS sg_uf, any_value(no_uf) AS no_uf,
+                     any_value(co_regiao) AS co_regiao, any_value(no_regiao) AS no_regiao,
+                     any_value(no_municipio) AS no_municipio
+              FROM escola WHERE sg_uf IS NOT NULL AND no_regiao IS NOT NULL GROUP BY co_municipio) r
+        WHERE e.co_municipio = r.co_municipio AND (e.sg_uf IS NULL OR e.no_regiao IS NULL)
+    """)
     for tabela in ("matricula", "docente", "turma"):
         con.execute(
             f"CREATE TABLE {tabela} AS SELECT * FROM ({_select(con, origem, tabela)}) "

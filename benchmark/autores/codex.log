@@ -1,0 +1,556 @@
+Reading additional input from stdin...
+OpenAI Codex v0.167.0-alpha.3.2
+--------
+workdir: C:\Users\Windows\Desktop\work2\github\censo-sql-rl
+model: gpt-6-luna
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a28449-f106-7133-8c7d-c0155bb8846a
+--------
+user
+Leia benchmark/briefing-autores.md e siga à risca. Você é o autor com PREFIXO X (ids X-001 a X-080). Leia benchmark/esquema.txt inteiro. Você pode e deve conferir cada SQL executando-o no banco somente leitura, por exemplo: .venv/Scripts/python.exe -c "import duckdb; c=duckdb.connect('dados/censo.duckdb', read_only=True); print(c.execute('''<SQL>''').fetchall()[:5])". Confira que retorna de 1 a 30 linhas e que não há empate na fronteira de LIMIT. Sua resposta final deve ser APENAS as 80 linhas JSONL, sem nenhum outro texto.
+deprecated: `[features].codex_hooks` is deprecated. Use `[features].hooks` instead.
+Enable it with `--enable hooks` or `[features].hooks` in config.toml. See https://developers.openai.com/codex/config-basic#feature-flags for details.
+codex
+Vou ler o briefing e o esquema completos, consultar as notas do cofre conforme as instruções e validar as consultas no banco somente leitura.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'python "C:/Users/Windows/Desktop/cele/Celebro/_Sistema/cerebro.py" recall "Gerar 80 consultas SQL JSONL para benchmark, prefixo X-001 a X-080, seguindo briefing e esquema" --cwd "C:/Users/Windows/Desktop/work2/github/censo-sql-rl"; Get-Content -Raw benchmark/briefing-autores.md; Get-Content -Raw benchmark/esquema.txt' in C:\Users\Windows\Desktop\work2\github\censo-sql-rl
+ succeeded in 2219ms:
+python : O termo 'python' n�o � reconhecido como nome de cmdlet, fun��o, arquivo de script ou programa oper�vel. 
+Verifique a grafia do nome ou, se um caminho tiver sido inclu�do, veja se o caminho est� correto e tente novamente.
+No linha:2 caractere:1
++ python "C:/Users/Windows/Desktop/cele/Celebro/_Sistema/cerebro.py" re ...
++ ~~~~~~
+    + CategoryInfo          : ObjectNotFound: (python:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+# Escrever perguntas para o benchmark de teste do censo-sql-rl
+
+VocǦ Ǹ um dos trǦs autores independentes do conjunto de **teste** de um benchmark Text-to-SQL em portuguǦs sobre o Censo Escolar 2025 (INEP), num banco DuckDB.
+
+O esquema e as conven����es estǜo em `benchmark/esquema.txt`. Leia o arquivo inteiro antes de come��ar. As conven����es sǜo obrigat��rias: o modelo avaliado recebe exatamente esse texto.
+
+## Tarefa
+
+Escreva **80 perguntas**, cada uma com o SQL ouro, em **8 perguntas por categoria**:
+
+| categoria | o que cobre |
+|---|---|
+| `contagem` | contar escolas ou somar matr��culas com 1 a 3 filtros (UF, rede, localiza��ǜo, situa��ǜo) |
+| `infraestrutura` | filtros sobre os indicadores in_* combinados com AND, OR e NOT |
+| `percentual` | propor��ǜo de escolas com uma caracter��stica, geral ou dentro de um recorte |
+| `agrupamento` | um valor por grupo (UF, regiǜo, rede, localiza��ǜo), sem ranking |
+| `ranking` | top N de munic��pios, UFs ou escolas por alguma medida |
+| `razao` | razǜo entre medidas: alunos por turma, alunos por docente, alunos por sala |
+| `populacao` | jun��ǜo com munic��pio: matr��culas por mil habitantes, escolas por 100 mil habitantes |
+| `comparacao` | diferen��a ou razǜo entre dois grupos (rural �- urbana, estadual �- municipal) |
+| `subconsulta` | HAVING, acima ou abaixo da mǸdia, munic��pios em que todas ou nenhuma escola tem algo |
+| `etapas` | etapas e modalidades: creche, prǸ-escola, anos iniciais e finais, mǸdio, EJA, profissional, educa��ǜo especial, cor/ra��a, sexo, tempo integral, noturno |
+
+## Regras de qualidade
+
+1. **PortuguǦs natural**, como um gestor de secretaria de educa��ǜo perguntaria. Nunca use o nome de uma coluna na pergunta: escreva "escolas com biblioteca", nǜo "in_biblioteca". Varie a forma de perguntar.
+2. **Uma ǧnica interpreta��ǜo.** Se dǭ para entender de dois jeitos, deixe expl��cito: "em atividade", "da rede municipal", "somando todas as etapas".
+3. **Resultado determin��stico:**
+   - nada de LIMIT com empate na fronteira;
+   - em rankings, confira que o N-Ǹsimo e o (N+1)-Ǹsimo valores sǜo diferentes;
+   - para ordenar nomes repetidos, desempate pelo c��digo.
+4. **Resultado pequeno:** de 1 a 30 linhas. Nada de listar centenas de escolas.
+5. **Cubra todas as tabelas:** escola, matricula, docente, turma e municipio. Varie as UFs e as regi��es, nǜo use s�� SP e MG.
+6. **Dificuldade variada:** cerca de 30% fǭceis, 40% mǸdias e 30% dif��ceis (jun��ǜo de 3 tabelas, CTE, subconsulta correlacionada ou percentual dentro de grupo).
+7. O SQL tem de ser **DuckDB vǭlido** e usar s�� as tabelas do esquema. Sem fun����es de arquivo e sem comandos de escrita.
+8. Siga as conven����es �� risca. "Escola" sem qualifica��ǜo significa em atividade. Nǜo arredonde. Devolva s�� as colunas pedidas, na ordem pedida.
+
+## Formato de sa��da
+
+JSONL, uma pergunta por linha, sem nenhum texto fora do JSONL:
+
+```
+{"id": "<PREFIXO>-001", "categoria": "contagem", "dificuldade": "facil", "pergunta": "Quantas escolas rurais da rede municipal estǜo em atividade no Piau��?", "sql": "SELECT count(*) FROM escola WHERE tp_localizacao = 2 AND tp_dependencia = 3 AND tp_situacao_funcionamento = 1 AND sg_uf = 'PI'"}
+```
+
+`dificuldade` �^^ {facil, media, dificil}. O SQL fica numa ǧnica linha, sem `;` no final.
+
+# docente
+  co_entidade BIGINT -- C��digo da Escola
+  qt_doc_bas BIGINT -- Nǧmero de Docentes da Educa��ǜo Bǭsica
+  qt_doc_inf BIGINT -- Nǧmero de Docentes da Educa��ǜo Infantil
+  qt_doc_fund BIGINT -- Nǧmero de Docentes do Ensino Fundamental
+  qt_doc_med BIGINT -- Nǧmero de Docentes do Ensino MǸdio Regular
+  qt_doc_prof BIGINT -- Nǧmero de Docentes da Educa��ǜo Profissional
+  qt_doc_eja BIGINT -- Nǧmero de Docentes da Educa��ǜo de Jovens e Adultos (EJA)
+
+# escola
+  co_entidade BIGINT -- C��digo da Escola
+  no_entidade VARCHAR -- Nome da Escola
+  co_regiao BIGINT -- C��digo da Regiǜo Geogrǭfica
+  no_regiao VARCHAR -- Nome da Regiǜo Geogrǭfica
+  co_uf BIGINT -- C��digo da Unidade da Federa��ǜo
+  sg_uf VARCHAR -- Sigla da Unidade da Federa��ǜo
+  no_uf VARCHAR -- Nome da Unidade da Federa��ǜo
+  co_municipio BIGINT -- C��digo do Munic��pio
+  no_municipio VARCHAR -- Nome do Munic��pio
+  tp_dependencia BIGINT -- DependǦncia Administrativa. Valores: 1=Federal; 2=Estadual; 3=Municipal; 4=Privada
+  tp_categoria_escola_privada BIGINT -- Categoria da escola privada. Valores: 1=Particular; 2=Comunitǭria; 3=Confessional; 4=Filantr��pica; - Nǜo aplicǭvel para escolas pǧblicas
+  tp_localizacao BIGINT -- Localiza��ǜo. Valores: 1=Urbana; 2=Rural
+  tp_localizacao_diferenciada BIGINT -- Localiza��ǜo diferenciada da escola. Valores: 0=A escola nǜo estǭ em ǭrea de localiza��ǜo diferenciada; 1=�?rea de assentamento; 2=Terra ind��gena; 3=Comunidade quilombola; 8=�?rea onde se localizam povos e comunidades tradicionais
+  tp_situacao_funcionamento BIGINT -- Situa��ǜo de funcionamento. Valores: 1=Em Atividade; 2=Paralisada; 3=Extinta (ano do Censo); 4=Extinta em Anos Anteriores
+  in_agua_potavel BIGINT -- Fornece ǭgua potǭvel para o consumo humano. Valores: 0=Nǜo; 1=Sim
+  in_energia_rede_publica BIGINT -- Abastecimento de energia elǸtrica - Rede pǧblica. Valores: 0=Nǜo; 1=Sim
+  in_esgoto_rede_publica BIGINT -- Esgoto sanitǭrio - Rede pǧblica. Valores: 0=Nǜo; 1=Sim
+  in_lixo_servico_coleta BIGINT -- Destina��ǜo do lixo - Servi��o de coleta. Valores: 0=Nǜo; 1=Sim
+  in_banheiro BIGINT -- DependǦncias f��sicas existentes e utilizadas na escola - Banheiro. Valores: 0=Nǜo; 1=Sim
+  in_banheiro_pne BIGINT -- DependǦncias f��sicas existentes e utilizadas na escola - Banheiro acess��vel, adequado ao uso de pessoas com deficiǦncia ou mobilidade reduzida. Valores: 0=Nǜo; 1=Sim
+  in_biblioteca BIGINT -- DependǦncias f��sicas existentes e utilizadas na escola - Biblioteca. Valores: 0=Nǜo; 1=Sim
+  in_sala_leitura BIGINT -- DependǦncias f��sicas existentes e utilizadas na escola - Sala de leitura. Valores: 0=Nǜo; 1=Sim
+  in_laboratorio_ciencias BIGINT -- DependǦncias f��sicas existentes e utilizadas na escola - Laborat��rio de ciǦncias. Valores: 0=Nǜo; 1=Sim
+  in_laboratorio_informatica BIGINT -- DependǦncias f��sicas existentes e utilizadas na escola - Laborat��rio de informǭtica. Valores: 0=Nǜo; 1=Sim
+  in_quadra_esportes BIGINT -- DependǦncias f��sicas existentes e utilizadas na escola - Quadra de esportes coberta ou descoberta. Valores: 0=Nǜo; 1=Sim
+  in_parque_infantil BIGINT -- DependǦncias f��sicas existentes e utilizadas na escola - Parque infantil. Valores: 0=Nǜo; 1=Sim
+  in_refeitorio BIGINT -- DependǦncias f��sicas existentes e utilizadas na escola - Refeit��rio. Valores: 0=Nǜo; 1=Sim
+  in_cozinha BIGINT -- DependǦncias f��sicas existentes e utilizadas na escola - Cozinha. Valores: 0=Nǜo; 1=Sim
+  in_sala_professor BIGINT -- DependǦncias f��sicas existentes e utilizadas na escola - Sala de professores. Valores: 0=Nǜo; 1=Sim
+  in_sala_atendimento_especial BIGINT -- DependǦncias f��sicas existentes e utilizadas na escola - Sala de Recursos Multifuncionais para Atendimento Educacional Especializado (AEE). Valores: 0=Nǜo; 1=Sim
+  in_acessibilidade_rampas BIGINT -- Recursos de acessibilidade para pessoas com deficiǦncia ou mobilidade reduzida nas vias de circula��ǜo interna na escola - Rampas. Valores: 0=Nǜo; 1=Sim
+  in_acessibilidade_inexistente BIGINT -- Recursos de acessibilidade para pessoas com deficiǦncia ou mobilidade reduzida nas vias de circula��ǜo interna na escola - Nenhum dos recursos de acessibilidade listados. Valores: 0=Nǜo; 1=Sim
+  qt_salas_utilizadas BIGINT -- Nǧmero de salas de aula utilizadas na escola (dentro e fora do prǸdio)
+  qt_salas_utiliza_climatizadas BIGINT -- Condi����es das salas de aula utilizadas na escola (dentro e fora do prǸdio escolar) - Nǧmero de salas de aula climatizadas
+  in_computador BIGINT -- Equipamentos existentes na escola para uso tǸcnico e administrativo - Computador. Valores: 0=Nǜo; 1=Sim
+  qt_desktop_aluno BIGINT -- Quantidade de computadores em uso pelos alunos - Computador de mesa (desktop). Valores: 88888=registro com marca��ǜo de valor extremo (valor superior ao limite mǭximo de 4 equipamentos para cada 3 matr��culas - foram marcados apenas valores>3)
+  qt_comp_portatil_aluno BIGINT -- Quantidade de computadores em uso pelos alunos - Computador portǭtil. Valores: 88888=registro com marca��ǜo de valor extremo (valor superior ao limite mǭximo de 4 equipamentos para cada 3 matr��culas - foram marcados apenas valores>3)
+  qt_tablet_aluno BIGINT -- Quantidade de computadores em uso pelos alunos - Tablet. Valores: 88888=registro com marca��ǜo de valor extremo (valor superior ao limite mǭximo de 4 equipamentos para cada 3 matr��culas - foram marcados apenas valores>3)
+  in_internet BIGINT -- Acesso �� Internet. Valores: 0=Nǜo; 1=Sim
+  in_internet_alunos BIGINT -- Acesso �� Internet - Para uso dos alunos. Valores: 0=Nǜo; 1=Sim
+  in_banda_larga BIGINT -- Internet Banda Larga. Valores: 0=Nǜo; 1=Sim; - Nǜo aplicǭvel para escolas sem acesso �� internet
+  in_alimentacao BIGINT -- Alimenta��ǜo escolar para os alunos - PNAE/FNDE. Valores: 0=Nǜo oferece; 1=Oferece
+  qt_prof_psicologo BIGINT -- Quantidade de profissionais que atuam na escola - Psic��logo(a) Escolar. Valores: 88888=registro com marca��ǜo de valor extremo (valor superior ao limite mǭximo* definido com base na distribui��ǜo da razǜo de profissionais por matr��cula)
+  qt_prof_bibliotecario BIGINT -- Quantidade de profissionais que atuam na escola - Bibliotecǭrio(a), auxiliar de biblioteca ou monitor(a) da sala de leitura. Valores: 88888=registro com marca��ǜo de valor extremo (valor superior ao limite mǭximo* definido com base na distribui��ǜo da razǜo de profissionais por matr��cula)
+  in_educacao_indigena BIGINT -- Escola Ind��gena. Valores: 0=Nǜo; 1=Sim
+  in_orgao_gremio_estudantil BIGINT -- �"rgǜos colegiados em funcionamento na escola - GrǦmio Estudantil. Valores: 0=Nǜo; 1=Sim
+  in_regular BIGINT -- Ensino Regular - Modo, maneira ou metodologia de ensino correspondente ��s turmas com etapas de escolariza��ǜo consecutivas, Creche ao Ensino MǸdio. Valores: 0=Nǜo; 1=Sim
+  in_eja BIGINT -- Educa��ǜo de Jovens e Adultos (EJA) - Modo, maneira ou metodologia de ensino correspondente ��s turmas destinadas a pessoas que nǜo cursaram o ensino fundamental e/ou mǸdio em idade pr��pria.. Valores: 0=Nǜo; 1=Sim
+  in_profissionalizante BIGINT -- Educa��ǜo Profissional - Modo profissionalizante de ensino correspondente ��s turmas do Ensino MǸdio articulado ao Itinerǭrio Formativo TǸcnico Profissional - Curso TǸcnico, Ensino MǸdio Normal/MagistǸrio, Curso TǸcnico Concomitante, Curso TǸcnico Subsequente, Curso TǸcnico Integrado �� EJA de N��vel MǸdio, Itinerǭrio Formativo TǸcnico Profissional Exclusivo - Curso TǸcnico (nǜo articulado ao ensino mǸdio regular), Curso FIC Concomitante, Curso FIC Integrado �� EJA de N��vel Fundamental, Curso FIC Integrado �� EJA de N��vel MǸdio, Ensino MǸdio articulado ao Itinerǭrio Formativo TǸcnico Profissional - Qualifica��ǜo Profissional e Itinerǭrio Formativo TǸcnico Profissional Exclusivo - Qualifica��ǜo Profissional (nǜo articulado ao ensino mǸdio regular).. Valores: 0=Nǜo; 1=Sim
+  in_mediacao_ead BIGINT -- Media��ǜo didǭtico-pedag��gica oferecida pela escola - Educa��ǜo a Distǽncia - EAD. Valores: 0=Nǜo; 1=Sim
+
+# matricula
+  co_entidade BIGINT -- C��digo da Escola
+  qt_mat_bas BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Bǭsica
+  qt_mat_inf BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Infantil
+  qt_mat_inf_cre BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Infantil - Creche
+  qt_mat_inf_pre BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Infantil - PrǸ-Escola
+  qt_mat_fund BIGINT -- Nǧmero de Matr��culas do Ensino Fundamental
+  qt_mat_fund_ai BIGINT -- Nǧmero de Matr��culas do Ensino Fundamental - Anos Iniciais
+  qt_mat_fund_af BIGINT -- Nǧmero de Matr��culas do Ensino Fundamental - Anos Finais
+  qt_mat_med BIGINT -- Nǧmero de Matr��culas do Ensino MǸdio Regular
+  qt_mat_prof BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Profissional
+  qt_mat_eja BIGINT -- Nǧmero de Matr��culas da Educa��ǜo de Jovens e Adultos (EJA)
+  qt_mat_esp BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Especial
+  qt_mat_bas_fem BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Bǭsica - Feminino
+  qt_mat_bas_masc BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Bǭsica - Masculino
+  qt_mat_bas_branca BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Bǭsica - Cor/Ra��a Branca
+  qt_mat_bas_preta BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Bǭsica - Cor/Ra��a Preta
+  qt_mat_bas_parda BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Bǭsica - Cor/Ra��a Parda
+  qt_mat_bas_indigena BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Bǭsica - Cor/Ra��a Ind��gena
+  qt_mat_bas_int BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Bǭsica - Tempo Integral
+  qt_mat_bas_n BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Bǭsica - Turno Noturno
+  qt_mat_bas_ead BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Bǭsica - Turno nǜo aplicǭvel para turmas semipresenciais ou de Educa��ǜo a Distǽncia (EAD)
+  qt_transp_publico BIGINT -- Nǧmero de Matr��culas da Educa��ǜo Bǭsica de alunos que utilizam transporte escolar pǧblico
+
+# municipio
+  co_municipio BIGINT -- C��digo IBGE do munic��pio
+  no_municipio VARCHAR -- Nome do munic��pio
+  co_uf BIGINT -- C��digo IBGE da UF
+  sg_uf VARCHAR -- Sigla da UF
+  no_uf VARCHAR -- Nome da UF
+  populacao BIGINT -- Popula��ǜo estimada pelo IBGE em 2025
+
+# turma
+  co_entidade BIGINT -- C��digo da Escola
+  qt_tur_bas BIGINT -- Nǧmero de Turmas da Educa��ǜo Bǭsica
+  qt_tur_inf BIGINT -- Nǧmero de Turmas da Educa��ǜo Infantil
+  qt_tur_fund BIGINT -- Nǧmero de Turmas do Ensino Fundamental
+  qt_tur_med BIGINT -- Nǧmero de Turmas do Ensino MǸdio Regular
+  qt_tur_prof BIGINT -- Nǧmero de Turmas da Educa��ǜo Profissional
+  qt_tur_eja BIGINT -- Nǧmero de Turmas da Educa��ǜo de Jovens e Adultos (EJA)
+
+# chaves
+  matricula.co_entidade = escola.co_entidade
+  docente.co_entidade = escola.co_entidade
+  turma.co_entidade = escola.co_entidade
+  escola.co_municipio = municipio.co_municipio
+
+Conven����es (Censo Escolar 2025, DuckDB):
+- "Escola" sem outra qualifica��ǜo significa escola em atividade (tp_situacao_funcionamento = 1).
+- Rede pǧblica = tp_dependencia IN (1, 2, 3); rede privada = tp_dependencia = 4.
+- Percentual vai de 0 a 100. Nǜo arredonde nada, a nǜo ser que a pergunta pe��a.
+- Devolva s�� as colunas pedidas, na ordem em que aparecem na pergunta. Em rankings, devolva o nome e o valor.
+- Use ORDER BY s�� quando a pergunta pedir ordem ou ranking.
+- Contagens nulas (NULL) ficam de fora das somas e mǸdias, como o SQL jǭ faz.
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command ".venv/Scripts/python.exe \"C:/Users/Windows/Desktop/cele/Celebro/_Sistema/cerebro.py\" recall \"Gerar 80 consultas SQL JSONL para benchmark, prefixo X-001 a X-080, seguindo briefing e esquema\" --cwd \"C:/Users/Windows/Desktop/work2/github/censo-sql-rl\"
+.venv/Scripts/python.exe -c \"import duckdb; c=duckdb.connect('dados/censo.duckdb', read_only=True); print(c.execute('show tables').fetchall()); print(c.execute('select count(*) from escola').fetchall()); print(c.execute('select sg_uf, count(*) from escola where tp_situacao_funcionamento=1 group by 1 order by 1').fetchall())\"" in C:\Users\Windows\Desktop\work2\github\censo-sql-rl
+ exited 1 in 128ms:
+Unable to create process using '"C:\Users\Windows\AppData\Local\Programs\Python\Python312\python.exe" C:/Users/Windows/Desktop/cele/Celebro/_Sistema/cerebro.py recall "Gerar 80 consultas SQL JSONL para benchmark, prefixo X-001 a X-080, seguindo briefing e esquema" --cwd C:/Users/Windows/Desktop/work2/github/censo-sql-rl'
+Unable to create process using '"C:\Users\Windows\AppData\Local\Programs\Python\Python312\python.exe" -c "import duckdb; c=duckdb.connect('dados/censo.duckdb', read_only=True); print(c.execute('show tables').fetchall()); print(c.execute('select count(*) from escola').fetchall()); print(c.execute('select sg_uf, count(*) from escola where tp_situacao_funcionamento=1 group by 1 order by 1').fetchall())"'
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-ChildItem .venv/Scripts | Select-Object Name,Length; Get-Command python,py -ErrorAction SilentlyContinue | Select-Object Name,Source; Get-Content benchmark/esquema.txt -Encoding utf8' in C:\Users\Windows\Desktop\work2\github\censo-sql-rl
+ succeeded in 1881ms:
+
+Name                             Length
+----                             ------
+accelerate-config.exe             47104
+accelerate-estimate-memory.exe    47104
+accelerate-launch.exe             47104
+accelerate-merge-weights.exe      47104
+accelerate.exe                    47104
+activate                           4264
+activate.bat                       2693
+activate.csh                       2643
+activate.fish                      4354
+activate.nu                        3971
+activate.ps1                       2769
+activate.xsh                       3843
+activate_this.py                   2378
+coverage-3.12.exe                 47104
+coverage.exe                      47104
+coverage3.exe                     47104
+datasets-cli.exe                  47104
+deactivate.bat                     1730
+f2py.exe                          47104
+get_gprof                          2517
+get_objgraph                       1711
+hf.exe                            47104
+httpx2.exe                        47104
+idna.exe                          47104
+isympy.exe                        47104
+kernels.exe                       47104
+markdown-it.exe                   47104
+numpy-config.exe                  47104
+py.test.exe                       47104
+pydoc.bat                          1219
+pygmentize.exe                    47104
+pytest.exe                        47104
+python.exe                       274424
+pythonw.exe                      263400
+ruff.exe                       27393328
+tiny-agents.exe                   47104
+torchfrtrace.exe                  47104
+torchrun.exe                      47104
+tqdm.exe                          47104
+transformers.exe                  47104
+trl.exe                           47104
+typer.exe                         47104
+undill                              647
+# docente
+  co_entidade BIGINT -- C�digo da Escola
+  qt_doc_bas BIGINT -- N�mero de Docentes da Educa��o B�sica
+  qt_doc_inf BIGINT -- N�mero de Docentes da Educa��o Infantil
+  qt_doc_fund BIGINT -- N�mero de Docentes do Ensino Fundamental
+  qt_doc_med BIGINT -- N�mero de Docentes do Ensino M�dio Regular
+  qt_doc_prof BIGINT -- N�mero de Docentes da Educa��o Profissional
+  qt_doc_eja BIGINT -- N�mero de Docentes da Educa��o de Jovens e Adultos (EJA)
+
+# escola
+  co_entidade BIGINT -- C�digo da Escola
+  no_entidade VARCHAR -- Nome da Escola
+  co_regiao BIGINT -- C�digo da Regi�o Geogr�fica
+  no_regiao VARCHAR -- Nome da Regi�o Geogr�fica
+  co_uf BIGINT -- C�digo da Unidade da Federa��o
+  sg_uf VARCHAR -- Sigla da Unidade da Federa��o
+  no_uf VARCHAR -- Nome da Unidade da Federa��o
+  co_municipio BIGINT -- C�digo do Munic�pio
+  no_municipio VARCHAR -- Nome do Munic�pio
+  tp_dependencia BIGINT -- Depend�ncia Administrativa. Valores: 1=Federal; 2=Estadual; 3=Municipal; 4=Privada
+  tp_categoria_escola_privada BIGINT -- Categoria da escola privada. Valores: 1=Particular; 2=Comunit�ria; 3=Confessional; 4=Filantr�pica; - N�o aplic�vel para escolas p�blicas
+  tp_localizacao BIGINT -- Localiza��o. Valores: 1=Urbana; 2=Rural
+  tp_localizacao_diferenciada BIGINT -- Localiza��o diferenciada da escola. Valores: 0=A escola n�o est� em �rea de localiza��o diferenciada; 1=�rea de assentamento; 2=Terra ind�gena; 3=Comunidade quilombola; 8=�rea onde se localizam povos e comunidades tradicionais
+  tp_situacao_funcionamento BIGINT -- Situa��o de funcionamento. Valores: 1=Em Atividade; 2=Paralisada; 3=Extinta (ano do Censo); 4=Extinta em Anos Anteriores
+  in_agua_potavel BIGINT -- Fornece �gua pot�vel para o consumo humano. Valores: 0=N�o; 1=Sim
+  in_energia_rede_publica BIGINT -- Abastecimento de energia el�trica - Rede p�blica. Valores: 0=N�o; 1=Sim
+  in_esgoto_rede_publica BIGINT -- Esgoto sanit�rio - Rede p�blica. Valores: 0=N�o; 1=Sim
+  in_lixo_servico_coleta BIGINT -- Destina��o do lixo - Servi�o de coleta. Valores: 0=N�o; 1=Sim
+  in_banheiro BIGINT -- Depend�ncias f�sicas existentes e utilizadas na escola - Banheiro. Valores: 0=N�o; 1=Sim
+  in_banheiro_pne BIGINT -- Depend�ncias f�sicas existentes e utilizadas na escola - Banheiro acess�vel, adequado ao uso de pessoas com defici�ncia ou mobilidade reduzida. Valores: 0=N�o; 1=Sim
+  in_biblioteca BIGINT -- Depend�ncias f�sicas existentes e utilizadas na escola - Biblioteca. Valores: 0=N�o; 1=Sim
+  in_sala_leitura BIGINT -- Depend�ncias f�sicas existentes e utilizadas na escola - Sala de leitura. Valores: 0=N�o; 1=Sim
+  in_laboratorio_ciencias BIGINT -- Depend�ncias f�sicas existentes e utilizadas na escola - Laborat�rio de ci�ncias. Valores: 0=N�o; 1=Sim
+  in_laboratorio_informatica BIGINT -- Depend�ncias f�sicas existentes e utilizadas na escola - Laborat�rio de inform�tica. Valores: 0=N�o; 1=Sim
+  in_quadra_esportes BIGINT -- Depend�ncias f�sicas existentes e utilizadas na escola - Quadra de esportes coberta ou descoberta. Valores: 0=N�o; 1=Sim
+  in_parque_infantil BIGINT -- Depend�ncias f�sicas existentes e utilizadas na escola - Parque infantil. Valores: 0=N�o; 1=Sim
+  in_refeitorio BIGINT -- Depend�ncias f�sicas existentes e utilizadas na escola - Refeit�rio. Valores: 0=N�o; 1=Sim
+  in_cozinha BIGINT -- Depend�ncias f�sicas existentes e utilizadas na escola - Cozinha. Valores: 0=N�o; 1=Sim
+  in_sala_professor BIGINT -- Depend�ncias f�sicas existentes e utilizadas na escola - Sala de professores. Valores: 0=N�o; 1=Sim
+  in_sala_atendimento_especial BIGINT -- Depend�ncias f�sicas existentes e utilizadas na escola - Sala de Recursos Multifuncionais para Atendimento Educacional Especializado (AEE). Valores: 0=N�o; 1=Sim
+  in_acessibilidade_rampas BIGINT -- Recursos de acessibilidade para pessoas com defici�ncia ou mobilidade reduzida nas vias de circula��o interna na escola - Rampas. Valores: 0=N�o; 1=Sim
+  in_acessibilidade_inexistente BIGINT -- Recursos de acessibilidade para pessoas com defici�ncia ou mobilidade reduzida nas vias de circula��o interna na escola - Nenhum dos recursos de acessibilidade listados. Valores: 0=N�o; 1=Sim
+  qt_salas_utilizadas BIGINT -- N�mero de salas de aula utilizadas na escola (dentro e fora do pr�dio)
+  qt_salas_utiliza_climatizadas BIGINT -- Condi��es das salas de aula utilizadas na escola (dentro e fora do pr�dio escolar) - N�mero de salas de aula climatizadas
+  in_computador BIGINT -- Equipamentos existentes na escola para uso t�cnico e administrativo - Computador. Valores: 0=N�o; 1=Sim
+  qt_desktop_aluno BIGINT -- Quantidade de computadores em uso pelos alunos - Computador de mesa (desktop). Valores: 88888=registro com marca��o de valor extremo (valor superior ao limite m�ximo de 4 equipamentos para cada 3 matr�culas - foram marcados apenas valores>3)
+  qt_comp_portatil_aluno BIGINT -- Quantidade de computadores em uso pelos alunos - Computador port�til. Valores: 88888=registro com marca��o de valor extremo (valor superior ao limite m�ximo de 4 equipamentos para cada 3 matr�culas - foram marcados apenas valores>3)
+  qt_tablet_aluno BIGINT -- Quantidade de computadores em uso pelos alunos - Tablet. Valores: 88888=registro com marca��o de valor extremo (valor superior ao limite m�ximo de 4 equipamentos para cada 3 matr�culas - foram marcados apenas valores>3)
+  in_internet BIGINT -- Acesso � Internet. Valores: 0=N�o; 1=Sim
+  in_internet_alunos BIGINT -- Acesso � Internet - Para uso dos alunos. Valores: 0=N�o; 1=Sim
+  in_banda_larga BIGINT -- Internet Banda Larga. Valores: 0=N�o; 1=Sim; - N�o aplic�vel para escolas sem acesso � internet
+  in_alimentacao BIGINT -- Alimenta��o escolar para os alunos - PNAE/FNDE. Valores: 0=N�o oferece; 1=Oferece
+  qt_prof_psicologo BIGINT -- Quantidade de profissionais que atuam na escola - Psic�logo(a) Escolar. Valores: 88888=registro com marca��o de valor extremo (valor superior ao limite m�ximo* definido com base na distribui��o da raz�o de profissionais por matr�cula)
+  qt_prof_bibliotecario BIGINT -- Quantidade de profissionais que atuam na escola - Bibliotec�rio(a), auxiliar de biblioteca ou monitor(a) da sala de leitura. Valores: 88888=registro com marca��o de valor extremo (valor superior ao limite m�ximo* definido com base na distribui��o da raz�o de profissionais por matr�cula)
+  in_educacao_indigena BIGINT -- Escola Ind�gena. Valores: 0=N�o; 1=Sim
+  in_orgao_gremio_estudantil BIGINT -- �rg�os colegiados em funcionamento na escola - Gr�mio Estudantil. Valores: 0=N�o; 1=Sim
+  in_regular BIGINT -- Ensino Regular - Modo, maneira ou metodologia de ensino correspondente �s turmas com etapas de escolariza��o consecutivas, Creche ao Ensino M�dio. Valores: 0=N�o; 1=Sim
+  in_eja BIGINT -- Educa��o de Jovens e Adultos (EJA) - Modo, maneira ou metodologia de ensino correspondente �s turmas destinadas a pessoas que n�o cursaram o ensino fundamental e/ou m�dio em idade pr�pria.. Valores: 0=N�o; 1=Sim
+  in_profissionalizante BIGINT -- Educa��o Profissional - Modo profissionalizante de ensino correspondente �s turmas do Ensino M�dio articulado ao Itiner�rio Formativo T�cnico Profissional - Curso T�cnico, Ensino M�dio Normal/Magist�rio, Curso T�cnico Concomitante, Curso T�cnico Subsequente, Curso T�cnico Integrado � EJA de N�vel M�dio, Itiner�rio Formativo T�cnico Profissional Exclusivo - Curso T�cnico (n�o articulado ao ensino m�dio regular), Curso FIC Concomitante, Curso FIC Integrado � EJA de N�vel Fundamental, Curso FIC Integrado � EJA de N�vel M�dio, Ensino M�dio articulado ao Itiner�rio Formativo T�cnico Profissional - Qualifica��o Profissional e Itiner�rio Formativo T�cnico Profissional Exclusivo - Qualifica��o Profissional (n�o articulado ao ensino m�dio regular).. Valores: 0=N�o; 1=Sim
+  in_mediacao_ead BIGINT -- Media��o did�tico-pedag�gica oferecida pela escola - Educa��o a Dist�ncia - EAD. Valores: 0=N�o; 1=Sim
+
+# matricula
+  co_entidade BIGINT -- C�digo da Escola
+  qt_mat_bas BIGINT -- N�mero de Matr�culas da Educa��o B�sica
+  qt_mat_inf BIGINT -- N�mero de Matr�culas da Educa��o Infantil
+  qt_mat_inf_cre BIGINT -- N�mero de Matr�culas da Educa��o Infantil - Creche
+  qt_mat_inf_pre BIGINT -- N�mero de Matr�culas da Educa��o Infantil - Pr�-Escola
+  qt_mat_fund BIGINT -- N�mero de Matr�culas do Ensino Fundamental
+  qt_mat_fund_ai BIGINT -- N�mero de Matr�culas do Ensino Fundamental - Anos Iniciais
+  qt_mat_fund_af BIGINT -- N�mero de Matr�culas do Ensino Fundamental - Anos Finais
+  qt_mat_med BIGINT -- N�mero de Matr�culas do Ensino M�dio Regular
+  qt_mat_prof BIGINT -- N�mero de Matr�culas da Educa��o Profissional
+  qt_mat_eja BIGINT -- N�mero de Matr�culas da Educa��o de Jovens e Adultos (EJA)
+  qt_mat_esp BIGINT -- N�mero de Matr�culas da Educa��o Especial
+  qt_mat_bas_fem BIGINT -- N�mero de Matr�culas da Educa��o B�sica - Feminino
+  qt_mat_bas_masc BIGINT -- N�mero de Matr�culas da Educa��o B�sica - Masculino
+  qt_mat_bas_branca BIGINT -- N�mero de Matr�culas da Educa��o B�sica - Cor/Ra�a Branca
+  qt_mat_bas_preta BIGINT -- N�mero de Matr�culas da Educa��o B�sica - Cor/Ra�a Preta
+  qt_mat_bas_parda BIGINT -- N�mero de Matr�culas da Educa��o B�sica - Cor/Ra�a Parda
+  qt_mat_bas_indigena BIGINT -- N�mero de Matr�culas da Educa��o B�sica - Cor/Ra�a Ind�gena
+  qt_mat_bas_int BIGINT -- N�mero de Matr�culas da Educa��o B�sica - Tempo Integral
+  qt_mat_bas_n BIGINT -- N�mero de Matr�culas da Educa��o B�sica - Turno Noturno
+  qt_mat_bas_ead BIGINT -- N�mero de Matr�culas da Educa��o B�sica - Turno n�o aplic�vel para turmas semipresenciais ou de Educa��o a Dist�ncia (EAD)
+  qt_transp_publico BIGINT -- N�mero de Matr�culas da Educa��o B�sica de alunos que utilizam transporte escolar p�blico
+
+# municipio
+  co_municipio BIGINT -- C�digo IBGE do munic�pio
+  no_municipio VARCHAR -- Nome do munic�pio
+  co_uf BIGINT -- C�digo IBGE da UF
+  sg_uf VARCHAR -- Sigla da UF
+  no_uf VARCHAR -- Nome da UF
+  populacao BIGINT -- Popula��o estimada pelo IBGE em 2025
+
+# turma
+  co_entidade BIGINT -- C�digo da Escola
+  qt_tur_bas BIGINT -- N�mero de Turmas da Educa��o B�sica
+  qt_tur_inf BIGINT -- N�mero de Turmas da Educa��o Infantil
+  qt_tur_fund BIGINT -- N�mero de Turmas do Ensino Fundamental
+  qt_tur_med BIGINT -- N�mero de Turmas do Ensino M�dio Regular
+  qt_tur_prof BIGINT -- N�mero de Turmas da Educa��o Profissional
+  qt_tur_eja BIGINT -- N�mero de Turmas da Educa��o de Jovens e Adultos (EJA)
+
+# chaves
+  matricula.co_entidade = escola.co_entidade
+  docente.co_entidade = escola.co_entidade
+  turma.co_entidade = escola.co_entidade
+  escola.co_municipio = municipio.co_municipio
+
+Conven��es (Censo Escolar 2025, DuckDB):
+- "Escola" sem outra qualifica��o significa escola em atividade (tp_situacao_funcionamento = 1).
+- Rede p�blica = tp_dependencia IN (1, 2, 3); rede privada = tp_dependencia = 4.
+- Percentual vai de 0 a 100. N�o arredonde nada, a n�o ser que a pergunta pe�a.
+- Devolva s� as colunas pedidas, na ordem em que aparecem na pergunta. Em rankings, devolva o nome e o valor.
+- Use ORDER BY s� quando a pergunta pedir ordem ou ranking.
+- Contagens nulas (NULL) ficam de fora das somas e m�dias, como o SQL j� faz.
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content .venv/pyvenv.cfg; Get-ChildItem C:/ -Directory | Select-Object Name; Get-ChildItem C:/Users/Windows/AppData/Local/Programs/Python -ErrorAction SilentlyContinue | Select-Object FullName; Get-Command duckdb, sqlite3, Rscript -ErrorAction SilentlyContinue | Select-Object Name,Source' in C:\Users\Windows\Desktop\work2\github\censo-sql-rl
+ exited 1 in 1925ms:
+home = C:\Users\Windows\AppData\Local\Programs\Python\Python312
+implementation = CPython
+uv = 0.13.7
+version_info = 3.12.10
+include-system-site-packages = false
+
+Name               
+----               
+AMD                
+c                  
+inetpub            
+PerfLogs           
+Program Files      
+Program Files (x86)
+Riot Games         
+Users              
+Windows            
+XboxGames          
+
+
+
+mcp: node_repl/js started
+mcp: node_repl/js (completed)
+codex
+{"id":"X-001","categoria":"contagem","dificuldade":"facil","pergunta":"Quantas escolas municipais em atividade há no Piauí?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 3 AND sg_uf = 'PI'"}
+{"id":"X-002","categoria":"contagem","dificuldade":"facil","pergunta":"Quantas escolas rurais públicas em atividade existem no Acre?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia IN (1, 2, 3) AND tp_localizacao = 2 AND sg_uf = 'AC'"}
+{"id":"X-003","categoria":"contagem","dificuldade":"media","pergunta":"Quantas matrículas da educação básica há nas escolas estaduais em atividade do Ceará?","sql":"SELECT SUM(m.qt_mat_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia = 2 AND e.sg_uf = 'CE'"}
+{"id":"X-004","categoria":"contagem","dificuldade":"facil","pergunta":"Quantas escolas privadas em atividade existem em Manaus, no Amazonas?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 4 AND sg_uf = 'AM' AND no_municipio = 'Manaus'"}
+{"id":"X-005","categoria":"contagem","dificuldade":"media","pergunta":"Quantas matrículas da educação básica existem nas escolas municipais rurais em atividade do Pará?","sql":"SELECT SUM(m.qt_mat_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia = 3 AND e.tp_localizacao = 2 AND e.sg_uf = 'PA'"}
+{"id":"X-006","categoria":"contagem","dificuldade":"facil","pergunta":"Quantas escolas estaduais em atividade há no Rio Grande do Sul?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 2 AND sg_uf = 'RS'"}
+{"id":"X-007","categoria":"contagem","dificuldade":"media","pergunta":"Quantas matrículas da educação básica há nas escolas públicas urbanas em atividade de Goiás?","sql":"SELECT SUM(m.qt_mat_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia IN (1, 2, 3) AND e.tp_localizacao = 1 AND e.sg_uf = 'GO'"}
+{"id":"X-008","categoria":"contagem","dificuldade":"facil","pergunta":"Quantas escolas em atividade há no Distrito Federal?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'DF'"}
+{"id":"X-009","categoria":"infraestrutura","dificuldade":"facil","pergunta":"Quantas escolas em atividade do Maranhão têm biblioteca e laboratório de informática?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'MA' AND in_biblioteca = 1 AND in_laboratorio_informatica = 1"}
+{"id":"X-010","categoria":"infraestrutura","dificuldade":"media","pergunta":"Quantas escolas rurais em atividade do Amapá têm água potável ou esgoto ligado à rede pública?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'AP' AND tp_localizacao = 2 AND (in_agua_potavel = 1 OR in_esgoto_rede_publica = 1)"}
+{"id":"X-011","categoria":"infraestrutura","dificuldade":"facil","pergunta":"Quantas escolas em atividade do Paraná não têm banheiro acessível?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'PR' AND NOT (in_banheiro_pne = 1)"}
+{"id":"X-012","categoria":"infraestrutura","dificuldade":"media","pergunta":"Quantas escolas municipais em atividade da Bahia têm internet para os alunos e banda larga?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 3 AND sg_uf = 'BA' AND in_internet_alunos = 1 AND in_banda_larga = 1"}
+{"id":"X-013","categoria":"infraestrutura","dificuldade":"media","pergunta":"Quantas escolas em atividade de Roraima têm quadra ou parque infantil, mas não têm biblioteca?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'RR' AND (in_quadra_esportes = 1 OR in_parque_infantil = 1) AND NOT (in_biblioteca = 1)"}
+{"id":"X-014","categoria":"infraestrutura","dificuldade":"facil","pergunta":"Quantas escolas privadas em atividade de Santa Catarina têm cozinha e refeitório?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 4 AND sg_uf = 'SC' AND in_cozinha = 1 AND in_refeitorio = 1"}
+{"id":"X-015","categoria":"infraestrutura","dificuldade":"dificil","pergunta":"Quantas escolas em atividade do Mato Grosso do Sul têm computador e internet, mas não têm internet disponível para os alunos?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'MS' AND in_computador = 1 AND in_internet = 1 AND NOT (in_internet_alunos = 1)"}
+{"id":"X-016","categoria":"infraestrutura","dificuldade":"media","pergunta":"Quantas escolas em atividade de Pernambuco têm rampas e banheiro, sem marcar ausência de recursos de acessibilidade?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'PE' AND in_acessibilidade_rampas = 1 AND in_banheiro = 1 AND NOT (in_acessibilidade_inexistente = 1)"}
+{"id":"X-017","categoria":"percentual","dificuldade":"facil","pergunta":"Qual é o percentual de escolas em atividade no Brasil que têm biblioteca?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_biblioteca = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1"}
+{"id":"X-018","categoria":"percentual","dificuldade":"media","pergunta":"Qual é o percentual de escolas municipais em atividade do Ceará que oferecem alimentação escolar?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_alimentacao = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 3 AND sg_uf = 'CE'"}
+{"id":"X-019","categoria":"percentual","dificuldade":"media","pergunta":"Qual é o percentual de escolas rurais em atividade do Pará que têm água potável?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_agua_potavel = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_localizacao = 2 AND sg_uf = 'PA'"}
+{"id":"X-020","categoria":"percentual","dificuldade":"facil","pergunta":"Qual percentual das escolas públicas em atividade do Paraná tem acesso à internet?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_internet = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia IN (1, 2, 3) AND sg_uf = 'PR'"}
+{"id":"X-021","categoria":"percentual","dificuldade":"dificil","pergunta":"Entre as escolas estaduais em atividade da Bahia, qual percentual tem laboratório de ciências?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_laboratorio_ciencias = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 2 AND sg_uf = 'BA'"}
+{"id":"X-022","categoria":"percentual","dificuldade":"media","pergunta":"Qual percentual das escolas em atividade do Amazonas tem banheiro acessível?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_banheiro_pne = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'AM'"}
+{"id":"X-023","categoria":"percentual","dificuldade":"dificil","pergunta":"Qual é o percentual de escolas privadas em atividade do Rio Grande do Sul que têm internet para os alunos e banda larga?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_internet_alunos = 1 AND in_banda_larga = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 4 AND sg_uf = 'RS'"}
+{"id":"X-024","categoria":"percentual","dificuldade":"media","pergunta":"Qual percentual das escolas municipais em atividade de Goiás tem sala de recursos para atendimento educacional especializado?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_sala_atendimento_especial = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 3 AND sg_uf = 'GO'"}
+{"id":"X-025","categoria":"agrupamento","dificuldade":"facil","pergunta":"Quantas escolas em atividade há em cada região geográfica?","sql":"SELECT no_regiao, COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 GROUP BY no_regiao"}
+{"id":"X-026","categoria":"agrupamento","dificuldade":"facil","pergunta":"Quantas escolas em atividade há em cada rede administrativa no Acre?","sql":"SELECT tp_dependencia, COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'AC' GROUP BY tp_dependencia"}
+{"id":"X-027","categoria":"agrupamento","dificuldade":"media","pergunta":"Quantas escolas rurais em atividade existem em cada estado da região Nordeste?","sql":"SELECT sg_uf, COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_localizacao = 2 AND no_regiao = 'Nordeste' GROUP BY sg_uf"}
+{"id":"X-028","categoria":"agrupamento","dificuldade":"media","pergunta":"Quantas matrículas da educação básica há em cada dependência administrativa no Mato Grosso?","sql":"SELECT e.tp_dependencia, SUM(m.qt_mat_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'MT' GROUP BY e.tp_dependencia"}
+{"id":"X-029","categoria":"agrupamento","dificuldade":"facil","pergunta":"Quantas escolas em atividade há em cada localização no Espírito Santo?","sql":"SELECT tp_localizacao, COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'ES' GROUP BY tp_localizacao"}
+{"id":"X-030","categoria":"agrupamento","dificuldade":"dificil","pergunta":"Quantas matrículas da educação básica existem em cada estado da região Sul, somando as escolas em atividade?","sql":"SELECT e.sg_uf, SUM(m.qt_mat_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.no_regiao = 'Sul' GROUP BY e.sg_uf"}
+{"id":"X-031","categoria":"agrupamento","dificuldade":"media","pergunta":"Quantas escolas públicas em atividade há em cada localização no Tocantins?","sql":"SELECT tp_localizacao, COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia IN (1, 2, 3) AND sg_uf = 'TO' GROUP BY tp_localizacao"}
+{"id":"X-032","categoria":"agrupamento","dificuldade":"dificil","pergunta":"Quantas matrículas de educação infantil existem em cada estado da região Norte, considerando as escolas em atividade?","sql":"SELECT e.sg_uf, SUM(m.qt_mat_inf) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.no_regiao = 'Norte' GROUP BY e.sg_uf"}
+{"id":"X-033","categoria":"ranking","dificuldade":"facil","pergunta":"Quais são os cinco municípios do Piauí com mais escolas em atividade?","sql":"SELECT no_municipio, COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'PI' GROUP BY co_municipio, no_municipio ORDER BY COUNT(*) DESC, co_municipio LIMIT 5"}
+{"id":"X-034","categoria":"ranking","dificuldade":"media","pergunta":"Quais são os oito municípios do Amazonas com mais matrículas da educação básica nas escolas em atividade?","sql":"SELECT e.no_municipio, SUM(m.qt_mat_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'AM' GROUP BY e.co_municipio, e.no_municipio ORDER BY SUM(m.qt_mat_bas) DESC, e.co_municipio LIMIT 8"}
+{"id":"X-035","categoria":"ranking","dificuldade":"media","pergunta":"Quais são as cinco escolas em atividade do Acre com mais matrículas da educação básica?","sql":"SELECT e.no_entidade, m.qt_mat_bas FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'AC' ORDER BY m.qt_mat_bas DESC, e.co_entidade LIMIT 5"}
+{"id":"X-036","categoria":"ranking","dificuldade":"dificil","pergunta":"Quais são os dez municípios da Bahia com mais docentes da educação básica nas escolas em atividade?","sql":"SELECT e.no_municipio, SUM(d.qt_doc_bas) FROM escola e JOIN docente d ON d.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'BA' GROUP BY e.co_municipio, e.no_municipio ORDER BY SUM(d.qt_doc_bas) DESC, e.co_municipio LIMIT 10"}
+{"id":"X-037","categoria":"ranking","dificuldade":"facil","pergunta":"Quais são os cinco estados do Centro-Oeste com mais escolas em atividade?","sql":"SELECT sg_uf, COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND no_regiao = 'Centro-Oeste' GROUP BY sg_uf ORDER BY COUNT(*) DESC, sg_uf LIMIT 5"}
+{"id":"X-038","categoria":"ranking","dificuldade":"media","pergunta":"Quais são os oito municípios do Ceará com mais turmas da educação básica nas escolas em atividade?","sql":"SELECT e.no_municipio, SUM(t.qt_tur_bas) FROM escola e JOIN turma t ON t.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'CE' GROUP BY e.co_municipio, e.no_municipio ORDER BY SUM(t.qt_tur_bas) DESC, e.co_municipio LIMIT 8"}
+{"id":"X-039","categoria":"ranking","dificuldade":"dificil","pergunta":"Quais são as dez escolas estaduais em atividade de Santa Catarina com mais matrículas do ensino médio regular?","sql":"SELECT e.no_entidade, m.qt_mat_med FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia = 2 AND e.sg_uf = 'SC' ORDER BY m.qt_mat_med DESC, e.co_entidade LIMIT 10"}
+{"id":"X-040","categoria":"ranking","dificuldade":"media","pergunta":"Quais são os cinco municípios do Pará com mais matrículas de educação infantil nas escolas em atividade?","sql":"SELECT e.no_municipio, SUM(m.qt_mat_inf) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'PA' GROUP BY e.co_municipio, e.no_municipio ORDER BY SUM(m.qt_mat_inf) DESC, e.co_municipio LIMIT 5"}
+{"id":"X-041","categoria":"razao","dificuldade":"media","pergunta":"Qual é a média de alunos por turma da educação básica nas escolas em atividade do Brasil?","sql":"SELECT SUM(m.qt_mat_bas) * 1.0 / SUM(t.qt_tur_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade JOIN turma t ON t.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1"}
+{"id":"X-042","categoria":"razao","dificuldade":"dificil","pergunta":"Qual é a média de alunos por docente da educação básica nas escolas públicas em atividade de Minas Gerais?","sql":"SELECT SUM(m.qt_mat_bas) * 1.0 / SUM(d.qt_doc_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade JOIN docente d ON d.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia IN (1, 2, 3) AND e.sg_uf = 'MG'"}
+{"id":"X-043","categoria":"razao","dificuldade":"media","pergunta":"Qual é a média de matrículas da educação básica por sala utilizada nas escolas em atividade do Paraná?","sql":"SELECT SUM(m.qt_mat_bas) * 1.0 / SUM(e.qt_salas_utilizadas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'PR'"}
+{"id":"X-044","categoria":"razao","dificuldade":"facil","pergunta":"Qual é a média de alunos por turma de ensino fundamental nas escolas em atividade do Maranhão?","sql":"SELECT SUM(m.qt_mat_fund) * 1.0 / SUM(t.qt_tur_fund) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade JOIN turma t ON t.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'MA'"}
+{"id":"X-045","categoria":"razao","dificuldade":"dificil","pergunta":"Qual é a média de matrículas de educação infantil por docente dessa etapa nas escolas em atividade do Rio Grande do Sul?","sql":"SELECT SUM(m.qt_mat_inf) * 1.0 / SUM(d.qt_doc_inf) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade JOIN docente d ON d.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'RS'"}
+{"id":"X-046","categoria":"razao","dificuldade":"media","pergunta":"Qual é a média de alunos por turma do ensino médio regular nas escolas em atividade do Amazonas?","sql":"SELECT SUM(m.qt_mat_med) * 1.0 / SUM(t.qt_tur_med) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade JOIN turma t ON t.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'AM'"}
+{"id":"X-047","categoria":"razao","dificuldade":"dificil","pergunta":"Qual é a média de alunos por docente do ensino fundamental nas escolas municipais em atividade da Bahia?","sql":"SELECT SUM(m.qt_mat_fund) * 1.0 / SUM(d.qt_doc_fund) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade JOIN docente d ON d.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia = 3 AND e.sg_uf = 'BA'"}
+{"id":"X-048","categoria":"razao","dificuldade":"facil","pergunta":"Qual é a média de matrículas da educação básica por sala utilizada nas escolas em atividade de Goiás?","sql":"SELECT SUM(m.qt_mat_bas) * 1.0 / SUM(e.qt_salas_utilizadas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'GO'"}
+{"id":"X-049","categoria":"populacao","dificuldade":"dificil","pergunta":"Quais são os dez municípios do Ceará com mais matrículas da educação básica por mil habitantes, considerando as escolas em atividade?","sql":"SELECT mi.no_municipio, SUM(m.qt_mat_bas) * 1000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND mi.sg_uf = 'CE' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY SUM(m.qt_mat_bas) * 1000.0 / mi.populacao DESC, mi.co_municipio LIMIT 10"}
+{"id":"X-050","categoria":"populacao","dificuldade":"dificil","pergunta":"Quais são os oito municípios do Pará com mais escolas em atividade por 100 mil habitantes?","sql":"SELECT mi.no_municipio, COUNT(*) * 100000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio WHERE e.tp_situacao_funcionamento = 1 AND mi.sg_uf = 'PA' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY COUNT(*) * 100000.0 / mi.populacao DESC, mi.co_municipio LIMIT 8"}
+{"id":"X-051","categoria":"populacao","dificuldade":"media","pergunta":"Quais são os dez municípios do Rio Grande do Sul com mais matrículas de ensino fundamental por mil habitantes nas escolas em atividade?","sql":"SELECT mi.no_municipio, SUM(m.qt_mat_fund) * 1000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND mi.sg_uf = 'RS' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY SUM(m.qt_mat_fund) * 1000.0 / mi.populacao DESC, mi.co_municipio LIMIT 10"}
+{"id":"X-052","categoria":"populacao","dificuldade":"media","pergunta":"Quais são os dez municípios do Amazonas com mais escolas públicas em atividade por 100 mil habitantes?","sql":"SELECT mi.no_municipio, COUNT(*) * 100000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia IN (1, 2, 3) AND mi.sg_uf = 'AM' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY COUNT(*) * 100000.0 / mi.populacao DESC, mi.co_municipio LIMIT 10"}
+{"id":"X-053","categoria":"populacao","dificuldade":"dificil","pergunta":"Quais são os oito municípios de Goiás com mais matrículas de educação infantil por mil habitantes nas escolas em atividade?","sql":"SELECT mi.no_municipio, SUM(m.qt_mat_inf) * 1000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND mi.sg_uf = 'GO' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY SUM(m.qt_mat_inf) * 1000.0 / mi.populacao DESC, mi.co_municipio LIMIT 8"}
+{"id":"X-054","categoria":"populacao","dificuldade":"media","pergunta":"Quais são os dez municípios de Santa Catarina com mais matrículas da educação básica por mil habitantes nas escolas municipais em atividade?","sql":"SELECT mi.no_municipio, SUM(m.qt_mat_bas) * 1000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia = 3 AND mi.sg_uf = 'SC' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY SUM(m.qt_mat_bas) * 1000.0 / mi.populacao DESC, mi.co_municipio LIMIT 10"}
+{"id":"X-055","categoria":"populacao","dificuldade":"dificil","pergunta":"Quais são os cinco municípios do Mato Grosso com mais docentes da educação básica por mil habitantes nas escolas em atividade?","sql":"SELECT mi.no_municipio, SUM(d.qt_doc_bas) * 1000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio JOIN docente d ON d.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND mi.sg_uf = 'MT' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY SUM(d.qt_doc_bas) * 1000.0 / mi.populacao DESC, mi.co_municipio LIMIT 5"}
+{"id":"X-056","categoria":"populacao","dificuldade":"media","pergunta":"Quais são os oito municípios de Pernambuco com mais escolas rurais em atividade por 100 mil habitantes?","sql":"SELECT mi.no_municipio, COUNT(*) * 100000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio WHERE e.tp_situacao_funcionamento = 1 AND e.tp_localizacao = 2 AND mi.sg_uf = 'PE' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY COUNT(*) * 100000.0 / mi.populacao DESC, mi.co_municipio LIMIT 8"}
+{"id":"X-057","categoria":"comparacao","dificuldade":"facil","pergunta":"Quantas matrículas da educação básica a mais há nas escolas urbanas em atividade do Brasil do que nas rurais?","sql":"SELECT SUM(m.qt_mat_bas) FILTER (WHERE e.tp_localizacao = 1) - SUM(m.qt_mat_bas) FILTER (WHERE e.tp_localizacao = 2) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1"}
+{"id":"X-058","categoria":"comparacao","dificuldade":"media","pergunta":"Qual é a razão entre o número de escolas estaduais e municipais em atividade no Acre?","sql":"SELECT COUNT(*) FILTER (WHERE tp_dependencia = 2) * 1.0 / COUNT(*) FILTER (WHERE tp_dependencia = 3) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'AC'"}
+{"id":"X-059","categoria":"comparacao","dificuldade":"media","pergunta":"Quantas escolas urbanas a mais que rurais estão em atividade no Tocantins?","sql":"SELECT COUNT(*) FILTER (WHERE tp_localizacao = 1) - COUNT(*) FILTER (WHERE tp_localizacao = 2) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'TO'"}
+{"id":"X-060","categoria":"comparacao","dificuldade":"dificil","pergunta":"Qual é a razão entre as matrículas da educação básica nas escolas municipais e estaduais em atividade do Pará?","sql":"SELECT SUM(m.qt_mat_bas) FILTER (WHERE e.tp_dependencia = 3) * 1.0 / SUM(m.qt_mat_bas) FILTER (WHERE e.tp_dependencia = 2) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'PA'"}
+{"id":"X-061","categoria":"comparacao","dificuldade":"media","pergunta":"Qual é a diferença entre o número de escolas públicas e privadas em atividade em Roraima?","sql":"SELECT COUNT(*) FILTER (WHERE tp_dependencia IN (1, 2, 3)) - COUNT(*) FILTER (WHERE tp_dependencia = 4) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'RR'"}
+{"id":"X-062","categoria":"comparacao","dificuldade":"dificil","pergunta":"Qual é a razão entre as matrículas de educação infantil nas escolas rurais e urbanas em atividade da Bahia?","sql":"SELECT SUM(m.qt_mat_inf) FILTER (WHERE e.tp_localizacao = 2) * 1.0 / SUM(m.qt_mat_inf) FILTER (WHERE e.tp_localizacao = 1) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'BA'"}
+{"id":"X-063","categoria":"comparacao","dificuldade":"facil","pergunta":"Quantas matrículas do ensino médio regular a mais há nas escolas estaduais do que nas municipais em atividade de Goiás?","sql":"SELECT SUM(m.qt_mat_med) FILTER (WHERE e.tp_dependencia = 2) - SUM(m.qt_mat_med) FILTER (WHERE e.tp_dependencia = 3) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'GO'"}
+{"id":"X-064","categoria":"comparacao","dificuldade":"media","pergunta":"Qual é a razão entre a quantidade de turmas da educação básica nas escolas públicas e privadas em atividade do Paraná?","sql":"SELECT SUM(t.qt_tur_bas) FILTER (WHERE e.tp_dependencia IN (1, 2, 3)) * 1.0 / SUM(t.qt_tur_bas) FILTER (WHERE e.tp_dependencia = 4) FROM escola e JOIN turma t ON t.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'PR'"}
+{"id":"X-065","categoria":"subconsulta","dificuldade":"media","pergunta":"Quantos municípios do Piauí têm mais de 20 escolas municipais em atividade?","sql":"SELECT COUNT(*) FROM (SELECT co_municipio FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 3 AND sg_uf = 'PI' GROUP BY co_municipio HAVING COUNT(*) > 20) x"}
+{"id":"X-066","categoria":"subconsulta","dificuldade":"dificil","pergunta":"Quantos municípios do Amazonas têm pelo menos uma escola em atividade e todas essas escolas têm água potável?","sql":"SELECT COUNT(*) FROM (SELECT co_municipio FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'AM' GROUP BY co_municipio HAVING COUNT(*) = COUNT(*) FILTER (WHERE in_agua_potavel = 1)) x"}
+{"id":"X-067","categoria":"subconsulta","dificuldade":"media","pergunta":"Quantos municípios do Paraná têm pelo menos uma escola em atividade sem biblioteca?","sql":"SELECT COUNT(*) FROM (SELECT co_municipio FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'PR' GROUP BY co_municipio HAVING COUNT(*) FILTER (WHERE in_biblioteca = 0) > 0) x"}
+{"id":"X-068","categoria":"subconsulta","dificuldade":"dificil","pergunta":"Quantos municípios da Bahia têm matrículas da educação básica acima da média municipal do estado, somando as escolas em atividade?","sql":"WITH totais AS (SELECT e.co_municipio, SUM(m.qt_mat_bas) AS matriculas FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'BA' GROUP BY e.co_municipio) SELECT COUNT(*) FROM totais WHERE matriculas > (SELECT AVG(matriculas) FROM totais)"}
+{"id":"X-069","categoria":"subconsulta","dificuldade":"dificil","pergunta":"Quantos municípios de Santa Catarina têm escolas em atividade, mas nenhuma delas oferece educação de jovens e adultos?","sql":"SELECT COUNT(*) FROM (SELECT co_municipio FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'SC' GROUP BY co_municipio HAVING COUNT(*) FILTER (WHERE in_eja = 1) = 0) x"}
+{"id":"X-070","categoria":"subconsulta","dificuldade":"media","pergunta":"Quantos municípios de Goiás têm pelo menos uma escola rural em atividade com laboratório de informática?","sql":"SELECT COUNT(*) FROM (SELECT co_municipio FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'GO' GROUP BY co_municipio HAVING COUNT(*) FILTER (WHERE tp_localizacao = 2 AND in_laboratorio_informatica = 1) > 0) x"}
+{"id":"X-071","categoria":"subconsulta","dificuldade":"dificil","pergunta":"Quantos municípios do Rio Grande do Sul têm média de matrículas da educação básica por escola em atividade acima de 500?","sql":"SELECT COUNT(*) FROM (SELECT e.co_municipio FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'RS' GROUP BY e.co_municipio HAVING AVG(m.qt_mat_bas) > 500) x"}
+{"id":"X-072","categoria":"subconsulta","dificuldade":"media","pergunta":"Quantos municípios de Pernambuco têm todas as escolas municipais em atividade com internet para os alunos?","sql":"SELECT COUNT(*) FROM (SELECT co_municipio FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 3 AND sg_uf = 'PE' GROUP BY co_municipio HAVING COUNT(*) = COUNT(*) FILTER (WHERE in_internet_alunos = 1)) x"}
+{"id":"X-073","categoria":"etapas","dificuldade":"facil","pergunta":"Quantas matrículas em creche há nas escolas em atividade do Ceará?","sql":"SELECT SUM(m.qt_mat_inf_cre) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'CE'"}
+{"id":"X-074","categoria":"etapas","dificuldade":"media","pergunta":"Quantas matrículas em pré-escola há nas escolas municipais em atividade do Acre?","sql":"SELECT SUM(m.qt_mat_inf_pre) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia = 3 AND e.sg_uf = 'AC'"}
+{"id":"X-075","categoria":"etapas","dificuldade":"facil","pergunta":"Quantas matrículas dos anos iniciais do ensino fundamental há nas escolas em atividade do Pará?","sql":"SELECT SUM(qt_mat_fund_ai) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'PA'"}
+{"id":"X-076","categoria":"etapas","dificuldade":"media","pergunta":"Quantas matrículas dos anos finais do ensino fundamental há nas escolas públicas em atividade de Roraima?","sql":"SELECT SUM(m.qt_mat_fund_af) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia IN (1, 2, 3) AND e.sg_uf = 'RR'"}
+{"id":"X-077","categoria":"etapas","dificuldade":"facil","pergunta":"Quantas matrículas do ensino médio regular há nas escolas em atividade de Santa Catarina?","sql":"SELECT SUM(m.qt_mat_med) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'SC'"}
+{"id":"X-078","categoria":"etapas","dificuldade":"media","pergunta":"Quantas matrículas da educação de jovens e adultos há nas escolas em atividade do Mato Grosso do Sul?","sql":"SELECT SUM(m.qt_mat_eja) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'MS'"}
+{"id":"X-079","categoria":"etapas","dificuldade":"dificil","pergunta":"Quantas matrículas indígenas da educação básica há nas escolas em atividade do Amazonas?","sql":"SELECT SUM(m.qt_mat_bas_indigena) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'AM'"}
+{"id":"X-080","categoria":"etapas","dificuldade":"dificil","pergunta":"Quantas matrículas da educação básica em tempo integral há nas escolas em atividade da região Centro-Oeste?","sql":"SELECT SUM(m.qt_mat_bas_int) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.no_regiao = 'Centro-Oeste'"}
+tokens used
+40.952
+{"id":"X-001","categoria":"contagem","dificuldade":"facil","pergunta":"Quantas escolas municipais em atividade há no Piauí?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 3 AND sg_uf = 'PI'"}
+{"id":"X-002","categoria":"contagem","dificuldade":"facil","pergunta":"Quantas escolas rurais públicas em atividade existem no Acre?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia IN (1, 2, 3) AND tp_localizacao = 2 AND sg_uf = 'AC'"}
+{"id":"X-003","categoria":"contagem","dificuldade":"media","pergunta":"Quantas matrículas da educação básica há nas escolas estaduais em atividade do Ceará?","sql":"SELECT SUM(m.qt_mat_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia = 2 AND e.sg_uf = 'CE'"}
+{"id":"X-004","categoria":"contagem","dificuldade":"facil","pergunta":"Quantas escolas privadas em atividade existem em Manaus, no Amazonas?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 4 AND sg_uf = 'AM' AND no_municipio = 'Manaus'"}
+{"id":"X-005","categoria":"contagem","dificuldade":"media","pergunta":"Quantas matrículas da educação básica existem nas escolas municipais rurais em atividade do Pará?","sql":"SELECT SUM(m.qt_mat_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia = 3 AND e.tp_localizacao = 2 AND e.sg_uf = 'PA'"}
+{"id":"X-006","categoria":"contagem","dificuldade":"facil","pergunta":"Quantas escolas estaduais em atividade há no Rio Grande do Sul?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 2 AND sg_uf = 'RS'"}
+{"id":"X-007","categoria":"contagem","dificuldade":"media","pergunta":"Quantas matrículas da educação básica há nas escolas públicas urbanas em atividade de Goiás?","sql":"SELECT SUM(m.qt_mat_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia IN (1, 2, 3) AND e.tp_localizacao = 1 AND e.sg_uf = 'GO'"}
+{"id":"X-008","categoria":"contagem","dificuldade":"facil","pergunta":"Quantas escolas em atividade há no Distrito Federal?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'DF'"}
+{"id":"X-009","categoria":"infraestrutura","dificuldade":"facil","pergunta":"Quantas escolas em atividade do Maranhão têm biblioteca e laboratório de informática?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'MA' AND in_biblioteca = 1 AND in_laboratorio_informatica = 1"}
+{"id":"X-010","categoria":"infraestrutura","dificuldade":"media","pergunta":"Quantas escolas rurais em atividade do Amapá têm água potável ou esgoto ligado à rede pública?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'AP' AND tp_localizacao = 2 AND (in_agua_potavel = 1 OR in_esgoto_rede_publica = 1)"}
+{"id":"X-011","categoria":"infraestrutura","dificuldade":"facil","pergunta":"Quantas escolas em atividade do Paraná não têm banheiro acessível?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'PR' AND NOT (in_banheiro_pne = 1)"}
+{"id":"X-012","categoria":"infraestrutura","dificuldade":"media","pergunta":"Quantas escolas municipais em atividade da Bahia têm internet para os alunos e banda larga?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 3 AND sg_uf = 'BA' AND in_internet_alunos = 1 AND in_banda_larga = 1"}
+{"id":"X-013","categoria":"infraestrutura","dificuldade":"media","pergunta":"Quantas escolas em atividade de Roraima têm quadra ou parque infantil, mas não têm biblioteca?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'RR' AND (in_quadra_esportes = 1 OR in_parque_infantil = 1) AND NOT (in_biblioteca = 1)"}
+{"id":"X-014","categoria":"infraestrutura","dificuldade":"facil","pergunta":"Quantas escolas privadas em atividade de Santa Catarina têm cozinha e refeitório?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 4 AND sg_uf = 'SC' AND in_cozinha = 1 AND in_refeitorio = 1"}
+{"id":"X-015","categoria":"infraestrutura","dificuldade":"dificil","pergunta":"Quantas escolas em atividade do Mato Grosso do Sul têm computador e internet, mas não têm internet disponível para os alunos?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'MS' AND in_computador = 1 AND in_internet = 1 AND NOT (in_internet_alunos = 1)"}
+{"id":"X-016","categoria":"infraestrutura","dificuldade":"media","pergunta":"Quantas escolas em atividade de Pernambuco têm rampas e banheiro, sem marcar ausência de recursos de acessibilidade?","sql":"SELECT COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'PE' AND in_acessibilidade_rampas = 1 AND in_banheiro = 1 AND NOT (in_acessibilidade_inexistente = 1)"}
+{"id":"X-017","categoria":"percentual","dificuldade":"facil","pergunta":"Qual é o percentual de escolas em atividade no Brasil que têm biblioteca?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_biblioteca = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1"}
+{"id":"X-018","categoria":"percentual","dificuldade":"media","pergunta":"Qual é o percentual de escolas municipais em atividade do Ceará que oferecem alimentação escolar?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_alimentacao = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 3 AND sg_uf = 'CE'"}
+{"id":"X-019","categoria":"percentual","dificuldade":"media","pergunta":"Qual é o percentual de escolas rurais em atividade do Pará que têm água potável?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_agua_potavel = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_localizacao = 2 AND sg_uf = 'PA'"}
+{"id":"X-020","categoria":"percentual","dificuldade":"facil","pergunta":"Qual percentual das escolas públicas em atividade do Paraná tem acesso à internet?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_internet = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia IN (1, 2, 3) AND sg_uf = 'PR'"}
+{"id":"X-021","categoria":"percentual","dificuldade":"dificil","pergunta":"Entre as escolas estaduais em atividade da Bahia, qual percentual tem laboratório de ciências?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_laboratorio_ciencias = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 2 AND sg_uf = 'BA'"}
+{"id":"X-022","categoria":"percentual","dificuldade":"media","pergunta":"Qual percentual das escolas em atividade do Amazonas tem banheiro acessível?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_banheiro_pne = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'AM'"}
+{"id":"X-023","categoria":"percentual","dificuldade":"dificil","pergunta":"Qual é o percentual de escolas privadas em atividade do Rio Grande do Sul que têm internet para os alunos e banda larga?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_internet_alunos = 1 AND in_banda_larga = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 4 AND sg_uf = 'RS'"}
+{"id":"X-024","categoria":"percentual","dificuldade":"media","pergunta":"Qual percentual das escolas municipais em atividade de Goiás tem sala de recursos para atendimento educacional especializado?","sql":"SELECT 100.0 * COUNT(*) FILTER (WHERE in_sala_atendimento_especial = 1) / COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 3 AND sg_uf = 'GO'"}
+{"id":"X-025","categoria":"agrupamento","dificuldade":"facil","pergunta":"Quantas escolas em atividade há em cada região geográfica?","sql":"SELECT no_regiao, COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 GROUP BY no_regiao"}
+{"id":"X-026","categoria":"agrupamento","dificuldade":"facil","pergunta":"Quantas escolas em atividade há em cada rede administrativa no Acre?","sql":"SELECT tp_dependencia, COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'AC' GROUP BY tp_dependencia"}
+{"id":"X-027","categoria":"agrupamento","dificuldade":"media","pergunta":"Quantas escolas rurais em atividade existem em cada estado da região Nordeste?","sql":"SELECT sg_uf, COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_localizacao = 2 AND no_regiao = 'Nordeste' GROUP BY sg_uf"}
+{"id":"X-028","categoria":"agrupamento","dificuldade":"media","pergunta":"Quantas matrículas da educação básica há em cada dependência administrativa no Mato Grosso?","sql":"SELECT e.tp_dependencia, SUM(m.qt_mat_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'MT' GROUP BY e.tp_dependencia"}
+{"id":"X-029","categoria":"agrupamento","dificuldade":"facil","pergunta":"Quantas escolas em atividade há em cada localização no Espírito Santo?","sql":"SELECT tp_localizacao, COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'ES' GROUP BY tp_localizacao"}
+{"id":"X-030","categoria":"agrupamento","dificuldade":"dificil","pergunta":"Quantas matrículas da educação básica existem em cada estado da região Sul, somando as escolas em atividade?","sql":"SELECT e.sg_uf, SUM(m.qt_mat_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.no_regiao = 'Sul' GROUP BY e.sg_uf"}
+{"id":"X-031","categoria":"agrupamento","dificuldade":"media","pergunta":"Quantas escolas públicas em atividade há em cada localização no Tocantins?","sql":"SELECT tp_localizacao, COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia IN (1, 2, 3) AND sg_uf = 'TO' GROUP BY tp_localizacao"}
+{"id":"X-032","categoria":"agrupamento","dificuldade":"dificil","pergunta":"Quantas matrículas de educação infantil existem em cada estado da região Norte, considerando as escolas em atividade?","sql":"SELECT e.sg_uf, SUM(m.qt_mat_inf) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.no_regiao = 'Norte' GROUP BY e.sg_uf"}
+{"id":"X-033","categoria":"ranking","dificuldade":"facil","pergunta":"Quais são os cinco municípios do Piauí com mais escolas em atividade?","sql":"SELECT no_municipio, COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'PI' GROUP BY co_municipio, no_municipio ORDER BY COUNT(*) DESC, co_municipio LIMIT 5"}
+{"id":"X-034","categoria":"ranking","dificuldade":"media","pergunta":"Quais são os oito municípios do Amazonas com mais matrículas da educação básica nas escolas em atividade?","sql":"SELECT e.no_municipio, SUM(m.qt_mat_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'AM' GROUP BY e.co_municipio, e.no_municipio ORDER BY SUM(m.qt_mat_bas) DESC, e.co_municipio LIMIT 8"}
+{"id":"X-035","categoria":"ranking","dificuldade":"media","pergunta":"Quais são as cinco escolas em atividade do Acre com mais matrículas da educação básica?","sql":"SELECT e.no_entidade, m.qt_mat_bas FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'AC' ORDER BY m.qt_mat_bas DESC, e.co_entidade LIMIT 5"}
+{"id":"X-036","categoria":"ranking","dificuldade":"dificil","pergunta":"Quais são os dez municípios da Bahia com mais docentes da educação básica nas escolas em atividade?","sql":"SELECT e.no_municipio, SUM(d.qt_doc_bas) FROM escola e JOIN docente d ON d.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'BA' GROUP BY e.co_municipio, e.no_municipio ORDER BY SUM(d.qt_doc_bas) DESC, e.co_municipio LIMIT 10"}
+{"id":"X-037","categoria":"ranking","dificuldade":"facil","pergunta":"Quais são os cinco estados do Centro-Oeste com mais escolas em atividade?","sql":"SELECT sg_uf, COUNT(*) FROM escola WHERE tp_situacao_funcionamento = 1 AND no_regiao = 'Centro-Oeste' GROUP BY sg_uf ORDER BY COUNT(*) DESC, sg_uf LIMIT 5"}
+{"id":"X-038","categoria":"ranking","dificuldade":"media","pergunta":"Quais são os oito municípios do Ceará com mais turmas da educação básica nas escolas em atividade?","sql":"SELECT e.no_municipio, SUM(t.qt_tur_bas) FROM escola e JOIN turma t ON t.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'CE' GROUP BY e.co_municipio, e.no_municipio ORDER BY SUM(t.qt_tur_bas) DESC, e.co_municipio LIMIT 8"}
+{"id":"X-039","categoria":"ranking","dificuldade":"dificil","pergunta":"Quais são as dez escolas estaduais em atividade de Santa Catarina com mais matrículas do ensino médio regular?","sql":"SELECT e.no_entidade, m.qt_mat_med FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia = 2 AND e.sg_uf = 'SC' ORDER BY m.qt_mat_med DESC, e.co_entidade LIMIT 10"}
+{"id":"X-040","categoria":"ranking","dificuldade":"media","pergunta":"Quais são os cinco municípios do Pará com mais matrículas de educação infantil nas escolas em atividade?","sql":"SELECT e.no_municipio, SUM(m.qt_mat_inf) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'PA' GROUP BY e.co_municipio, e.no_municipio ORDER BY SUM(m.qt_mat_inf) DESC, e.co_municipio LIMIT 5"}
+{"id":"X-041","categoria":"razao","dificuldade":"media","pergunta":"Qual é a média de alunos por turma da educação básica nas escolas em atividade do Brasil?","sql":"SELECT SUM(m.qt_mat_bas) * 1.0 / SUM(t.qt_tur_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade JOIN turma t ON t.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1"}
+{"id":"X-042","categoria":"razao","dificuldade":"dificil","pergunta":"Qual é a média de alunos por docente da educação básica nas escolas públicas em atividade de Minas Gerais?","sql":"SELECT SUM(m.qt_mat_bas) * 1.0 / SUM(d.qt_doc_bas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade JOIN docente d ON d.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia IN (1, 2, 3) AND e.sg_uf = 'MG'"}
+{"id":"X-043","categoria":"razao","dificuldade":"media","pergunta":"Qual é a média de matrículas da educação básica por sala utilizada nas escolas em atividade do Paraná?","sql":"SELECT SUM(m.qt_mat_bas) * 1.0 / SUM(e.qt_salas_utilizadas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'PR'"}
+{"id":"X-044","categoria":"razao","dificuldade":"facil","pergunta":"Qual é a média de alunos por turma de ensino fundamental nas escolas em atividade do Maranhão?","sql":"SELECT SUM(m.qt_mat_fund) * 1.0 / SUM(t.qt_tur_fund) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade JOIN turma t ON t.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'MA'"}
+{"id":"X-045","categoria":"razao","dificuldade":"dificil","pergunta":"Qual é a média de matrículas de educação infantil por docente dessa etapa nas escolas em atividade do Rio Grande do Sul?","sql":"SELECT SUM(m.qt_mat_inf) * 1.0 / SUM(d.qt_doc_inf) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade JOIN docente d ON d.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'RS'"}
+{"id":"X-046","categoria":"razao","dificuldade":"media","pergunta":"Qual é a média de alunos por turma do ensino médio regular nas escolas em atividade do Amazonas?","sql":"SELECT SUM(m.qt_mat_med) * 1.0 / SUM(t.qt_tur_med) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade JOIN turma t ON t.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'AM'"}
+{"id":"X-047","categoria":"razao","dificuldade":"dificil","pergunta":"Qual é a média de alunos por docente do ensino fundamental nas escolas municipais em atividade da Bahia?","sql":"SELECT SUM(m.qt_mat_fund) * 1.0 / SUM(d.qt_doc_fund) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade JOIN docente d ON d.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia = 3 AND e.sg_uf = 'BA'"}
+{"id":"X-048","categoria":"razao","dificuldade":"facil","pergunta":"Qual é a média de matrículas da educação básica por sala utilizada nas escolas em atividade de Goiás?","sql":"SELECT SUM(m.qt_mat_bas) * 1.0 / SUM(e.qt_salas_utilizadas) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'GO'"}
+{"id":"X-049","categoria":"populacao","dificuldade":"dificil","pergunta":"Quais são os dez municípios do Ceará com mais matrículas da educação básica por mil habitantes, considerando as escolas em atividade?","sql":"SELECT mi.no_municipio, SUM(m.qt_mat_bas) * 1000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND mi.sg_uf = 'CE' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY SUM(m.qt_mat_bas) * 1000.0 / mi.populacao DESC, mi.co_municipio LIMIT 10"}
+{"id":"X-050","categoria":"populacao","dificuldade":"dificil","pergunta":"Quais são os oito municípios do Pará com mais escolas em atividade por 100 mil habitantes?","sql":"SELECT mi.no_municipio, COUNT(*) * 100000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio WHERE e.tp_situacao_funcionamento = 1 AND mi.sg_uf = 'PA' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY COUNT(*) * 100000.0 / mi.populacao DESC, mi.co_municipio LIMIT 8"}
+{"id":"X-051","categoria":"populacao","dificuldade":"media","pergunta":"Quais são os dez municípios do Rio Grande do Sul com mais matrículas de ensino fundamental por mil habitantes nas escolas em atividade?","sql":"SELECT mi.no_municipio, SUM(m.qt_mat_fund) * 1000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND mi.sg_uf = 'RS' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY SUM(m.qt_mat_fund) * 1000.0 / mi.populacao DESC, mi.co_municipio LIMIT 10"}
+{"id":"X-052","categoria":"populacao","dificuldade":"media","pergunta":"Quais são os dez municípios do Amazonas com mais escolas públicas em atividade por 100 mil habitantes?","sql":"SELECT mi.no_municipio, COUNT(*) * 100000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia IN (1, 2, 3) AND mi.sg_uf = 'AM' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY COUNT(*) * 100000.0 / mi.populacao DESC, mi.co_municipio LIMIT 10"}
+{"id":"X-053","categoria":"populacao","dificuldade":"dificil","pergunta":"Quais são os oito municípios de Goiás com mais matrículas de educação infantil por mil habitantes nas escolas em atividade?","sql":"SELECT mi.no_municipio, SUM(m.qt_mat_inf) * 1000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND mi.sg_uf = 'GO' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY SUM(m.qt_mat_inf) * 1000.0 / mi.populacao DESC, mi.co_municipio LIMIT 8"}
+{"id":"X-054","categoria":"populacao","dificuldade":"media","pergunta":"Quais são os dez municípios de Santa Catarina com mais matrículas da educação básica por mil habitantes nas escolas municipais em atividade?","sql":"SELECT mi.no_municipio, SUM(m.qt_mat_bas) * 1000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia = 3 AND mi.sg_uf = 'SC' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY SUM(m.qt_mat_bas) * 1000.0 / mi.populacao DESC, mi.co_municipio LIMIT 10"}
+{"id":"X-055","categoria":"populacao","dificuldade":"dificil","pergunta":"Quais são os cinco municípios do Mato Grosso com mais docentes da educação básica por mil habitantes nas escolas em atividade?","sql":"SELECT mi.no_municipio, SUM(d.qt_doc_bas) * 1000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio JOIN docente d ON d.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND mi.sg_uf = 'MT' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY SUM(d.qt_doc_bas) * 1000.0 / mi.populacao DESC, mi.co_municipio LIMIT 5"}
+{"id":"X-056","categoria":"populacao","dificuldade":"media","pergunta":"Quais são os oito municípios de Pernambuco com mais escolas rurais em atividade por 100 mil habitantes?","sql":"SELECT mi.no_municipio, COUNT(*) * 100000.0 / mi.populacao FROM municipio mi JOIN escola e ON e.co_municipio = mi.co_municipio WHERE e.tp_situacao_funcionamento = 1 AND e.tp_localizacao = 2 AND mi.sg_uf = 'PE' GROUP BY mi.co_municipio, mi.no_municipio, mi.populacao ORDER BY COUNT(*) * 100000.0 / mi.populacao DESC, mi.co_municipio LIMIT 8"}
+{"id":"X-057","categoria":"comparacao","dificuldade":"facil","pergunta":"Quantas matrículas da educação básica a mais há nas escolas urbanas em atividade do Brasil do que nas rurais?","sql":"SELECT SUM(m.qt_mat_bas) FILTER (WHERE e.tp_localizacao = 1) - SUM(m.qt_mat_bas) FILTER (WHERE e.tp_localizacao = 2) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1"}
+{"id":"X-058","categoria":"comparacao","dificuldade":"media","pergunta":"Qual é a razão entre o número de escolas estaduais e municipais em atividade no Acre?","sql":"SELECT COUNT(*) FILTER (WHERE tp_dependencia = 2) * 1.0 / COUNT(*) FILTER (WHERE tp_dependencia = 3) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'AC'"}
+{"id":"X-059","categoria":"comparacao","dificuldade":"media","pergunta":"Quantas escolas urbanas a mais que rurais estão em atividade no Tocantins?","sql":"SELECT COUNT(*) FILTER (WHERE tp_localizacao = 1) - COUNT(*) FILTER (WHERE tp_localizacao = 2) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'TO'"}
+{"id":"X-060","categoria":"comparacao","dificuldade":"dificil","pergunta":"Qual é a razão entre as matrículas da educação básica nas escolas municipais e estaduais em atividade do Pará?","sql":"SELECT SUM(m.qt_mat_bas) FILTER (WHERE e.tp_dependencia = 3) * 1.0 / SUM(m.qt_mat_bas) FILTER (WHERE e.tp_dependencia = 2) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'PA'"}
+{"id":"X-061","categoria":"comparacao","dificuldade":"media","pergunta":"Qual é a diferença entre o número de escolas públicas e privadas em atividade em Roraima?","sql":"SELECT COUNT(*) FILTER (WHERE tp_dependencia IN (1, 2, 3)) - COUNT(*) FILTER (WHERE tp_dependencia = 4) FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'RR'"}
+{"id":"X-062","categoria":"comparacao","dificuldade":"dificil","pergunta":"Qual é a razão entre as matrículas de educação infantil nas escolas rurais e urbanas em atividade da Bahia?","sql":"SELECT SUM(m.qt_mat_inf) FILTER (WHERE e.tp_localizacao = 2) * 1.0 / SUM(m.qt_mat_inf) FILTER (WHERE e.tp_localizacao = 1) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'BA'"}
+{"id":"X-063","categoria":"comparacao","dificuldade":"facil","pergunta":"Quantas matrículas do ensino médio regular a mais há nas escolas estaduais do que nas municipais em atividade de Goiás?","sql":"SELECT SUM(m.qt_mat_med) FILTER (WHERE e.tp_dependencia = 2) - SUM(m.qt_mat_med) FILTER (WHERE e.tp_dependencia = 3) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'GO'"}
+{"id":"X-064","categoria":"comparacao","dificuldade":"media","pergunta":"Qual é a razão entre a quantidade de turmas da educação básica nas escolas públicas e privadas em atividade do Paraná?","sql":"SELECT SUM(t.qt_tur_bas) FILTER (WHERE e.tp_dependencia IN (1, 2, 3)) * 1.0 / SUM(t.qt_tur_bas) FILTER (WHERE e.tp_dependencia = 4) FROM escola e JOIN turma t ON t.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'PR'"}
+{"id":"X-065","categoria":"subconsulta","dificuldade":"media","pergunta":"Quantos municípios do Piauí têm mais de 20 escolas municipais em atividade?","sql":"SELECT COUNT(*) FROM (SELECT co_municipio FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 3 AND sg_uf = 'PI' GROUP BY co_municipio HAVING COUNT(*) > 20) x"}
+{"id":"X-066","categoria":"subconsulta","dificuldade":"dificil","pergunta":"Quantos municípios do Amazonas têm pelo menos uma escola em atividade e todas essas escolas têm água potável?","sql":"SELECT COUNT(*) FROM (SELECT co_municipio FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'AM' GROUP BY co_municipio HAVING COUNT(*) = COUNT(*) FILTER (WHERE in_agua_potavel = 1)) x"}
+{"id":"X-067","categoria":"subconsulta","dificuldade":"media","pergunta":"Quantos municípios do Paraná têm pelo menos uma escola em atividade sem biblioteca?","sql":"SELECT COUNT(*) FROM (SELECT co_municipio FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'PR' GROUP BY co_municipio HAVING COUNT(*) FILTER (WHERE in_biblioteca = 0) > 0) x"}
+{"id":"X-068","categoria":"subconsulta","dificuldade":"dificil","pergunta":"Quantos municípios da Bahia têm matrículas da educação básica acima da média municipal do estado, somando as escolas em atividade?","sql":"WITH totais AS (SELECT e.co_municipio, SUM(m.qt_mat_bas) AS matriculas FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'BA' GROUP BY e.co_municipio) SELECT COUNT(*) FROM totais WHERE matriculas > (SELECT AVG(matriculas) FROM totais)"}
+{"id":"X-069","categoria":"subconsulta","dificuldade":"dificil","pergunta":"Quantos municípios de Santa Catarina têm escolas em atividade, mas nenhuma delas oferece educação de jovens e adultos?","sql":"SELECT COUNT(*) FROM (SELECT co_municipio FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'SC' GROUP BY co_municipio HAVING COUNT(*) FILTER (WHERE in_eja = 1) = 0) x"}
+{"id":"X-070","categoria":"subconsulta","dificuldade":"media","pergunta":"Quantos municípios de Goiás têm pelo menos uma escola rural em atividade com laboratório de informática?","sql":"SELECT COUNT(*) FROM (SELECT co_municipio FROM escola WHERE tp_situacao_funcionamento = 1 AND sg_uf = 'GO' GROUP BY co_municipio HAVING COUNT(*) FILTER (WHERE tp_localizacao = 2 AND in_laboratorio_informatica = 1) > 0) x"}
+{"id":"X-071","categoria":"subconsulta","dificuldade":"dificil","pergunta":"Quantos municípios do Rio Grande do Sul têm média de matrículas da educação básica por escola em atividade acima de 500?","sql":"SELECT COUNT(*) FROM (SELECT e.co_municipio FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'RS' GROUP BY e.co_municipio HAVING AVG(m.qt_mat_bas) > 500) x"}
+{"id":"X-072","categoria":"subconsulta","dificuldade":"media","pergunta":"Quantos municípios de Pernambuco têm todas as escolas municipais em atividade com internet para os alunos?","sql":"SELECT COUNT(*) FROM (SELECT co_municipio FROM escola WHERE tp_situacao_funcionamento = 1 AND tp_dependencia = 3 AND sg_uf = 'PE' GROUP BY co_municipio HAVING COUNT(*) = COUNT(*) FILTER (WHERE in_internet_alunos = 1)) x"}
+{"id":"X-073","categoria":"etapas","dificuldade":"facil","pergunta":"Quantas matrículas em creche há nas escolas em atividade do Ceará?","sql":"SELECT SUM(m.qt_mat_inf_cre) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'CE'"}
+{"id":"X-074","categoria":"etapas","dificuldade":"media","pergunta":"Quantas matrículas em pré-escola há nas escolas municipais em atividade do Acre?","sql":"SELECT SUM(m.qt_mat_inf_pre) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia = 3 AND e.sg_uf = 'AC'"}
+{"id":"X-075","categoria":"etapas","dificuldade":"facil","pergunta":"Quantas matrículas dos anos iniciais do ensino fundamental há nas escolas em atividade do Pará?","sql":"SELECT SUM(qt_mat_fund_ai) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'PA'"}
+{"id":"X-076","categoria":"etapas","dificuldade":"media","pergunta":"Quantas matrículas dos anos finais do ensino fundamental há nas escolas públicas em atividade de Roraima?","sql":"SELECT SUM(m.qt_mat_fund_af) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.tp_dependencia IN (1, 2, 3) AND e.sg_uf = 'RR'"}
+{"id":"X-077","categoria":"etapas","dificuldade":"facil","pergunta":"Quantas matrículas do ensino médio regular há nas escolas em atividade de Santa Catarina?","sql":"SELECT SUM(m.qt_mat_med) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'SC'"}
+{"id":"X-078","categoria":"etapas","dificuldade":"media","pergunta":"Quantas matrículas da educação de jovens e adultos há nas escolas em atividade do Mato Grosso do Sul?","sql":"SELECT SUM(m.qt_mat_eja) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'MS'"}
+{"id":"X-079","categoria":"etapas","dificuldade":"dificil","pergunta":"Quantas matrículas indígenas da educação básica há nas escolas em atividade do Amazonas?","sql":"SELECT SUM(m.qt_mat_bas_indigena) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.sg_uf = 'AM'"}
+{"id":"X-080","categoria":"etapas","dificuldade":"dificil","pergunta":"Quantas matrículas da educação básica em tempo integral há nas escolas em atividade da região Centro-Oeste?","sql":"SELECT SUM(m.qt_mat_bas_int) FROM escola e JOIN matricula m ON m.co_entidade = e.co_entidade WHERE e.tp_situacao_funcionamento = 1 AND e.no_regiao = 'Centro-Oeste'"}

@@ -13,7 +13,12 @@ _BLOCO = re.compile(r"```(?:sql)?\s*\n(.*?)```", re.DOTALL | re.IGNORECASE)
 
 
 def extrair_sql(texto: str) -> str | None:
-    """Exatamente um bloco ```sql```; sem bloco, o texto inteiro. Mais de um bloco é ambíguo: None."""
+    """Exatamente um bloco ```sql```; sem bloco, o texto inteiro. Mais de um bloco é ambíguo: None.
+    O raciocínio do modo "pensar" (<think>...</think>) não conta; raciocínio sem fim é resposta cortada."""
+    if "<think>" in texto:
+        if "</think>" not in texto:
+            return None
+        texto = texto.rsplit("</think>", 1)[1]
     blocos = _BLOCO.findall(texto)
     if len(blocos) > 1:
         return None
