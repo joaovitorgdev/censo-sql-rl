@@ -50,7 +50,7 @@ def main() -> None:
         gradient_accumulation_steps=16,
         learning_rate=a.lr,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.05,
+        warmup_steps=5,
         bf16=True,
         gradient_checkpointing=True,
         max_length=4608,
