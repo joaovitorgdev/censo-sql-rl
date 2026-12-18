@@ -15,11 +15,13 @@ Acurácia de execução (EX), consulta gulosa, com intervalo de confiança de 95
 | Qwen3-1.7B, sem treino | 3,1% | 9,4% |
 | SFT v1: só templates | 6,9% | 46,8% |
 | **SFT v2: templates + perguntas novas** | **45,5%** (IC 39,8–51,3) | **68,1%** (IC 61,9–73,7) |
-| SFT v2 + GRPO | em treino | em treino |
+| SFT v2 + GRPO | 44,8% (IC 39,2–50,6) | 69,4% (IC 63,2–74,9) |
 
 - **SFT v2 vs v1:** p < 0,0001 nos dois testes (117 × 6 e 56 × 6 perguntas que só um dos dois acerta).
 - **Sem as 19 "irmãs":** o teste novo tem 19 perguntas com SQL quase igual (Jaccard ≥ 0,9) a uma do treino
   ([lista](benchmark/novas_teste_irmas.txt)). Sem elas, o SFT v2 fica em 45,4%: o ganho não vem de decorar irmãs.
+- **GRPO vs SFT v2:** sem diferença. Teste novo 10 × 8 perguntas que só um acerta (p = 0,81); teste das 10 categorias
+  3 × 6 (p = 0,51). Sem as irmãs, 45,4% e 45,0%.
 
 ### O que os dois testes medem
 
@@ -58,6 +60,9 @@ tinham.
     caber em 12 GB cada rodada de respostas é usada uma vez só, e a razão de probabilidades fica em 1.
   - Antes do GRPO, o SFT v2 acerta de 1 a 3 das 4 amostras em 30% do pool. Só esses grupos dão sinal. No pool de
     templates, o SFT v1 acertava 99,8%, e o GRPO não teria o que aprender.
+  - Resultado: 3,4 h de treino e a recompensa no pool foi de 0,32 a 0,34; em metade dos grupos as 4 respostas tiveram a
+    mesma nota. Nos testes, nada mudou. Com 212 perguntas e 4 amostras, o sinal foi pouco. O ganho deste projeto veio dos
+    dados (SFT v2), não do RL.
 
 ## Segurança do executor
 
