@@ -10,7 +10,7 @@ CAMPOS = ("id", "categoria", "dificuldade", "pergunta", "sql")
 MAX_LINHAS_OURO = 30
 
 
-def carregar_jsonl(caminho: Path) -> list[dict]:
+def carregar_jsonl(caminho: Path, campos: tuple[str, ...] = CAMPOS) -> list[dict]:
     """Uma pergunta por linha. Tolera a cerca ```json que alguns modelos põem em volta."""
     itens = []
     for linha in Path(caminho).read_text(encoding="utf-8").splitlines():
@@ -18,10 +18,10 @@ def carregar_jsonl(caminho: Path) -> list[dict]:
         if not linha or linha.startswith("```"):
             continue
         item = json.loads(linha)
-        faltando = [c for c in CAMPOS if not item.get(c)]
+        faltando = [c for c in campos if not item.get(c)]
         if faltando:
             raise ValueError(f"{item.get('id', '?')}: faltam os campos {faltando}")
-        itens.append({c: item[c] for c in CAMPOS})
+        itens.append({c: item[c] for c in campos})
     return itens
 
 

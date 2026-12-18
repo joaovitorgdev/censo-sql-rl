@@ -93,7 +93,7 @@ def main() -> None:
     args.add_argument("--amostras", type=int, default=1, help="k > 1: amostra k respostas e mede pass@k")
     a = args.parse_args()
 
-    itens = carregar_jsonl(a.perguntas)
+    itens = carregar_jsonl(a.perguntas, campos=("id", "categoria", "pergunta", "sql"))  # dev e treino não têm dificuldade
     contexto = esquema(a.banco)
     inicio = time.time()
     prompts = [montar_prompt(i["pergunta"], contexto) for i in itens]
