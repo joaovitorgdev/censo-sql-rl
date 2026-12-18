@@ -49,7 +49,7 @@ def main() -> None:
     args.add_argument("--pular", type=int, default=2000, help="os primeiros N ficaram para o SFT")
     args.add_argument("--banco", default="dados/censo.duckdb")
     args.add_argument("--passos", type=int, default=300)
-    args.add_argument("--geracoes", type=int, default=8)
+    args.add_argument("--geracoes", type=int, default=4)  # 8 respostas de ~3,5k tokens não cabem
     args.add_argument("--lr", type=float, default=1e-5)
     args.add_argument("--saida", type=Path, required=True)
     a = args.parse_args()
@@ -59,8 +59,11 @@ def main() -> None:
     import torch
 
     # no Windows o cache do PyTorch que passa da VRAM vai para a RAM compartilhada e o passo fica ~4x mais lento;
-    # com o teto, o alocador devolve o cache e tenta de novo antes de dar OOM (pico real do SFT: 7,4 GiB)
-    torch.cuda.set_per_process_memory_fraction(0.8)
+    # com o teto, o alocador devolve o cache e tenta de novo antes de dar OOM (o desktop usa ~1,2 GB dos 12)
+    torch.cuda.set_per_process_memory_fraction(0.85)
+    # na geração do GRPO o SDPA caía no caminho "math", que monta a matriz de atenção inteira (6 GiB para
+    # 8 respostas de ~3,5k tokens); sem ele, sobra o kernel de memória eficiente
+    torch.backends.cuda.enable_math_sdp(False)
     from datasets import Dataset
     from peft import LoraConfig
     from trl import GRPOConfig, GRPOTrainer
@@ -69,10 +72,14 @@ def main() -> None:
     config = GRPOConfig(
         output_dir=str(a.saida),
         max_steps=a.passos,
-        per_device_train_batch_size=2,  # 2 sequências de ~3,8k tokens por forward cabem em 12 GB
-        gradient_accumulation_steps=4 * a.geracoes,  # 4 prompts por passo
+        per_device_train_batch_size=1,
+        # gera 1 prompt por vez: 64 respostas de ~3,5k tokens de uma vez pediriam ~27 GB de cache KV
+        steps_per_generation=a.geracoes,
+        gradient_accumulation_steps=8 * a.geracoes,  # 8 prompts por passo
         num_generations=a.geracoes,
-        num_iterations=2,  # reusa cada rodada de gerações (cara sem vLLM) e faz o clip-higher atuar
+        # reusar as gerações só faria sentido depois de um passo do otimizador; aqui o reuso cairia dentro do
+        # mesmo passo (razão sempre 1), então cada geração é usada uma vez e o clip-higher fica inativo
+        num_iterations=1,
         max_completion_length=256,
         temperature=1.0,
         beta=0.0,  # DAPO: sem KL
