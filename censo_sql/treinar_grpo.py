@@ -86,7 +86,7 @@ def main() -> None:
         bf16=True,
         gradient_checkpointing=True,
         logging_steps=1,
-        save_steps=50,
+        save_steps=25,
         report_to="none",
         model_init_kwargs={"dtype": torch.bfloat16},
         chat_template_kwargs={"enable_thinking": False},
@@ -95,7 +95,8 @@ def main() -> None:
     treinador = GRPOTrainer(
         model=a.modelo, reward_funcs=recompensa_execucao, args=config, train_dataset=dados, peft_config=lora
     )
-    treinador.train()
+    # retoma do último checkpoint se houver: uma pausa não perde o treino
+    treinador.train(resume_from_checkpoint=any(a.saida.glob("checkpoint-*")) or None)
     treinador.model.merge_and_unload().save_pretrained(a.saida)
     treinador.processing_class.save_pretrained(a.saida)
     print(f"modelo GRPO salvo em {a.saida}")

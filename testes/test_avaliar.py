@@ -20,3 +20,12 @@ def test_resumo_geral_e_por_categoria():
     r = resumo(resultados)
     assert r["geral"]["n"] == 3 and r["geral"]["ex"] == pytest.approx(2 / 3)
     assert r["por_categoria"]["contagem"]["ex"] == 0.5 and r["por_categoria"]["ranking"]["n"] == 1
+
+
+def test_pass_at_k_estimador_nao_enviesado():
+    from censo_sql.avaliar import pass_at_k
+
+    assert pass_at_k(8, 0, 1) == 0.0 and pass_at_k(8, 8, 4) == 1.0
+    assert pass_at_k(8, 2, 1) == pytest.approx(2 / 8)
+    assert pass_at_k(8, 2, 8) == 1.0
+    assert pass_at_k(8, 1, 4) == pytest.approx(1 - 35 / 70)  # 1 - C(7,4)/C(8,4)
