@@ -86,6 +86,12 @@ uv run pytest
 No Windows, todo script que usa a GPU fixa um teto de VRAM (`set_per_process_memory_fraction`) e desliga o SDPA "math".
 Sem isso, o cache transborda para a RAM compartilhada e o treino fica de 3 a 30 vezes mais lento, sem dar erro.
 
+## Dados e licença
+
+- Microdados do Censo Escolar 2025: INEP, dados abertos ([gov.br/inep](https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/censo-escolar)). O banco não está no repositório; [etl.py](censo_sql/etl.py) o monta a partir dos CSVs.
+- [dados/novas](dados/novas): as 998 perguntas novas aprovadas, cada uma com o SQL do autor (`sql`) e o do anotador (`anotador_sql`). `python -m censo_sql.curar dividir` refaz a divisão.
+- Código sob a licença MIT ([LICENSE](LICENSE)).
+
 ## Limitações
 
 - Os gabaritos são de IA, filtrados por concordância entre duas famílias de modelo, não por um humano. Concordar não prova
