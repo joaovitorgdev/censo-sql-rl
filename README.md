@@ -27,7 +27,9 @@ Acurácia de execução (EX), consulta gulosa, com intervalo de confiança de 95
   agentes (Claude, Codex, Antigravity), com anotação cruzada (95% de concordância). Mas segue as mesmas 10 categorias dos
   templates de treino, então mede em boa parte o quanto o modelo aprendeu aqueles moldes.
 - **Teste novo** ([benchmark/novas_teste.jsonl](benchmark/novas_teste.jsonl)): 288 perguntas fora dos templates (docentes,
-  turmas, população, JOINs entre 3 ou 4 tabelas, CTEs, janelas). É o número que mede generalização.
+  turmas, população, JOINs entre 3 ou 4 tabelas, CTEs, janelas). Mede se o modelo sai dos moldes, mas não é um teste
+  de gente de verdade: as perguntas foram escritas pelos mesmos dois agentes e com os mesmos pedidos que as do SFT v2,
+  sorteadas entre treino e teste. Parte do salto de 6,9% para 45,5% é o modelo aprendendo o estilo desses agentes.
 
 O SFT v1 mostra por que os dois existem: no teste das categorias ele vai de 9,4% para 46,8%; no teste novo, de 3,1% para
 6,9%. Treinado só em templates, o modelo inventa colunas parecidas com as do treino e esquece filtros que os templates não
@@ -97,5 +99,5 @@ Sem isso, o cache transborda para a RAM compartilhada e o treino fica de 3 a 30 
 - Os gabaritos são de IA, filtrados por concordância entre duas famílias de modelo, não por um humano. Concordar não prova
   que está certo: os dois podem errar igual.
 - Um só banco (Censo 2025), um só idioma e um só tamanho de modelo.
-- O teste das 10 categorias, as perguntas novas e o treino foram escritos pelos mesmos três agentes. Um teste com
+- O teste das 10 categorias, as perguntas novas e o treino foram escritos pelos mesmos três agentes, então nenhum dos dois testes mede perguntas reais. Um teste com
   perguntas reais de gestores ([benchmark/gestor](benchmark/gestor)) ainda está para ser escrito.
