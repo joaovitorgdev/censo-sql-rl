@@ -29,3 +29,14 @@ def test_pass_at_k_estimador_nao_enviesado():
     assert pass_at_k(8, 2, 1) == pytest.approx(2 / 8)
     assert pass_at_k(8, 2, 8) == 1.0
     assert pass_at_k(8, 1, 4) == pytest.approx(1 - 35 / 70)  # 1 - C(7,4)/C(8,4)
+
+
+def test_tipo_do_erro_separa_as_causas():
+    from censo_sql.erros import tipo_do_erro
+    from censo_sql.executor import Resultado
+
+    assert tipo_do_erro(None, None) == "sem_sql"
+    assert tipo_do_erro("SELECT 1", Resultado(True, [(1,)])) == "resultado_errado"
+    assert tipo_do_erro("DROP TABLE x", Resultado(False, erro="proibida: DROP")) == "proibida"
+    assert tipo_do_erro("SELECT x", Resultado(False, erro="erro: BinderException: x")) == "erro_execucao"
+    assert tipo_do_erro("SELECT 1", Resultado(False, erro="timeout")) == "timeout"
