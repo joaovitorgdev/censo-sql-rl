@@ -1,0 +1,20 @@
+# ids do teste novo com SQL quase igual (Jaccard de tokens >= 0,9) a uma pergunta do SFT v2; o placar sai com e sem elas
+novas-agy-024
+novas-agy2-067
+novas-codex2-084
+novas-codex2-119
+novas-codex2-124
+novas-codex2-206
+novas-codex2-240
+novas-codex2-252
+novas-codex2-254
+novas-codex2-255
+novas-codex2-303
+novas-codex2-310
+novas-codex2-408
+novas-codex2-531
+novas-codex2-574
+novas-codex2-699
+novas-codex2-812
+novas-codex2-902
+novas-codex2-970
