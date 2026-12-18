@@ -28,8 +28,8 @@ def _ex_por_id(caminho: Path) -> dict[str, bool]:
 def main() -> None:
     caminho_a, caminho_b = map(Path, sys.argv[1:3])
     ex_a, ex_b = _ex_por_id(caminho_a), _ex_por_id(caminho_b)
-    if ex_a.keys() != ex_b.keys():
-        sys.exit("os dois arquivos precisam ter as mesmas perguntas")
+    if not ex_a or ex_a.keys() != ex_b.keys():
+        sys.exit("os dois arquivos precisam ter as mesmas perguntas, e ao menos uma")
     ids = sorted(ex_a)
     so_a, so_b, p = mcnemar([ex_a[i] for i in ids], [ex_b[i] for i in ids])
     n = len(ids)

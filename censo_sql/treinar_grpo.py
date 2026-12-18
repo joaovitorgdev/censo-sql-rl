@@ -59,7 +59,7 @@ def main() -> None:
     import torch
 
     # no Windows o cache do PyTorch que passa da VRAM vai para a RAM compartilhada e o passo fica ~4x mais lento;
-    # com o teto, ele libera o cache antes de crescer (pico real do SFT: 7,4 GiB)
+    # com o teto, o alocador devolve o cache e tenta de novo antes de dar OOM (pico real do SFT: 7,4 GiB)
     torch.cuda.set_per_process_memory_fraction(0.8)
     from datasets import Dataset
     from peft import LoraConfig
