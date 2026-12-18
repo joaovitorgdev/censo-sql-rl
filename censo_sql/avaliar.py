@@ -58,6 +58,11 @@ def gerar(modelo_dir: str, prompts: list[str], lote: int, max_novos: int, pensar
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    # mesmo motivo do treino: sem teto, o cache transborda para a RAM compartilhada no Windows e a geração
+    # fica dezenas de vezes mais lenta; sem o caminho "math", o SDPA não monta a matriz de atenção inteira
+    torch.cuda.set_per_process_memory_fraction(0.85)
+    torch.backends.cuda.enable_math_sdp(False)
+
     tok = AutoTokenizer.from_pretrained(modelo_dir, padding_side="left")
     modelo = AutoModelForCausalLM.from_pretrained(modelo_dir, dtype=torch.bfloat16, device_map="cuda").eval()
     textos = [
