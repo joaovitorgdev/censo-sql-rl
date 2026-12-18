@@ -56,7 +56,9 @@ def main() -> None:
         max_length=4608,
         completion_only_loss=True,
         logging_steps=5,
-        save_strategy="no",
+        save_strategy="steps",
+        save_steps=20,
+        save_total_limit=2,
         report_to="none",
         model_init_kwargs={"dtype": torch.bfloat16},
     )
@@ -64,7 +66,8 @@ def main() -> None:
         r=a.rank, lora_alpha=2 * a.rank, lora_dropout=0.05, target_modules="all-linear", task_type="CAUSAL_LM"
     )
     treinador = SFTTrainer(model=a.modelo, args=config, train_dataset=dados, peft_config=lora)
-    treinador.train()
+    # retoma do último checkpoint se houver: uma pausa não perde o treino
+    treinador.train(resume_from_checkpoint=any(a.saida.glob("checkpoint-*")) or None)
     fundido = treinador.model.merge_and_unload()
     fundido.save_pretrained(a.saida)
     treinador.processing_class.save_pretrained(a.saida)
