@@ -1,4 +1,8 @@
-# censo-sql-rl
+<div align="center">
+
+<img src=".github/readme/cabecalho.svg" width="880" alt="censo-sql-rl: Text-to-SQL em português com um modelo de 1,7B. Perguntas sobre o Censo Escolar 2025 viram consultas DuckDB; Qwen3-1.7B com SFT (LoRA) e GRPO numa RTX 5070 de 12 GB." />
+
+</div>
 
 Text-to-SQL em português sobre os microdados do **Censo Escolar 2025 (INEP)**, com um modelo pequeno (Qwen3-1.7B) treinado
 numa RTX 5070 de 12 GB: SFT com LoRA e, depois, GRPO com recompensa de execução.
@@ -7,6 +11,12 @@ A pergunta é em português ("quantas escolas municipais rurais do Maranhão nã
 DuckDB; a consulta roda num executor isolado; a resposta conta se o resultado for igual ao da consulta gabarito.
 
 ## Placar
+
+<div align="center">
+
+<img src=".github/readme/placar.svg" width="880" alt="Placar de acurácia de execução. Teste novo (288): sem treino 3,1%, SFT v1 6,9%, SFT v2 45,5%, SFT v2 + GRPO 44,8%. Teste das 10 categorias (235): 9,4%, 46,8%, 68,1% e 69,4%. GRPO e SFT v2 empatam (McNemar p = 0,81 e 0,51)." />
+
+</div>
 
 Acurácia de execução (EX), consulta gulosa, com intervalo de confiança de 95% (Wilson). Comparações pareadas com McNemar exato.
 
